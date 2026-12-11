@@ -57,6 +57,12 @@ main{padding:15px 17px 0}
 #itemName{font:600 37px/1.04 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:-.015em;overflow-wrap:anywhere;margin-top:1px}
 .save{align-self:center;color:#53694f;border:1px solid #c8cfba;background:#fbfbef}.save[aria-pressed=true]{color:#295739;background:#e2ebd6;border-color:#9aaf88}
 .facts{padding:0 15px}
+.item-views{display:flex;gap:6px;padding:6px 14px;border-bottom:1px solid var(--line)}
+.item-views button{padding:4px 10px;border:0;border-radius:5px;background:transparent;color:var(--muted);font-weight:600}
+.item-views button[aria-pressed=true]{background:#e4eddf;color:var(--deep)}
+.use-list{padding:0;margin:0;list-style:none}.use-list>li{margin:7px 0}
+.use-list .use-list{padding-left:12px;border-left:2px solid var(--line);font-size:13px}
+.use-link{color:var(--green);text-underline-offset:2px}.use-note{display:block;color:var(--muted);margin-top:2px;font-size:12px}
 .fact{padding:13px 0}.fact+.fact{border-top:1px solid var(--line)}
 .fact h3{display:flex;align-items:center;gap:7px;font-size:13.5px;line-height:19px;font-weight:680;color:#294435;margin-bottom:8px}
 .fact h3 .icon{width:17px;height:17px;color:#507458}.fact.place h3 .icon{color:#925027}
@@ -92,6 +98,7 @@ a.source:hover{background:#e0ead8;border-color:#aabf9f;text-decoration:none}
   .popup .mast{padding:9px 17px 10px}.popup .brand{width:39px;height:39px}.popup h1{font-size:31px}
   .popup main{padding-top:9px}.popup .shelves{padding:4px 0 7px}.popup .shelf-list{margin-top:2px}
   .popup .item-head{padding:8px 13px}.popup .plate{height:50px;flex-basis:50px}.popup .plate img{width:48px;height:48px}
-  .popup .fact{padding:9px 0}.popup .fact h3{margin-bottom:6px}.popup .card-foot{padding:5px 13px}.popup .app-foot{padding:4px 18px 5px}
+  .popup .item-views{padding:2px 13px}.popup .item-views button{padding:3px 9px}
+  .popup .fact{padding:7px 0}.popup .fact h3{margin-bottom:5px}.popup .card-foot{padding:4px 13px}.popup .app-foot{padding:3px 18px}
 }
 @media(forced-colors:active){.icon{background:ButtonText}.shelf-tab[aria-pressed=true],.chip[aria-pressed=true],.option[aria-selected=true]{outline:2px solid Highlight}.brand,.plate{forced-color-adjust:none}}

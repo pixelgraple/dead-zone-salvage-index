@@ -28,6 +28,7 @@
   let selected = items.get(params.get('item')) || items.get(read('last')) || items.get('Cylinder');
   let shelf = 'quick', results = [], active = -1, browsing = false, expanded = false;
   let pendingRecent = null, commitTimer, feedbackTimer;
+  let viewingUses=params.get('view')==='uses';
   const el = (tag, cls, text) => {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -95,6 +96,21 @@
   function sourceTitle(item) {
     return item.recycle.length && item.recycle.every(r => r.group === 'Weapons') ? 'Recycle these weapons' : 'Recycle these items';
   }
+  function useList(entries) {
+    const list=el('ul','use-list');
+    for(const entry of entries){
+      const row=el('li');
+      row.append(entry.page ? link(entry.name,IndexSearch.wikiURL(entry.page),'use-link') : el('span','',entry.name));
+      if(entry.note) row.append(el('small','use-note',entry.note));
+      if(entry.children) row.append(useList(entry.children));
+      list.append(row);
+    }
+    return list;
+  }
+  function useLines(entries, indent='') {
+    return entries.flatMap(entry=>[indent+'• '+entry.name+(entry.note?' ('+entry.note+')':''),
+      ...useLines(entry.children||[],indent+'  ')]);
+  }
   const picture = {Cylinder:'cylinder', Wire:'wire', 'Copper Wire':'copper-wire', Insulation:'insulation', Grip:'grip', Cloth:'cloth','Heavy Fabric':'cloth'};
   function artFor(item) { return picture[item.name] || (item.type === 'Research' ? 'research' : item.type === 'Component' ? 'component' : 'junk'); }
   function showItem() {
@@ -115,7 +131,13 @@
     const places = section('Likely scavenging locations','pin','place');
     if (item.locations.length) sourceList(places, item.locations);
     else places.append(el('p','fact-note', item.scavenge ? 'Found by scavenging. The wiki names no specific building.' : 'No location listed.'));
-    $('facts').replaceChildren(recycle, places);
+    $('findView').setAttribute('aria-pressed',String(!viewingUses));
+    $('useView').setAttribute('aria-pressed',String(viewingUses));
+    if(viewingUses){
+      const uses=section('Documented uses','book','uses');
+      uses.append(item.uses?.length ? useList(item.uses) : el('p','fact-note','No verified use in this index yet.'));
+      $('facts').replaceChildren(uses);
+    }else $('facts').replaceChildren(recycle, places);
     $('copy').replaceChildren(icon('copy'), el('span','', 'Copy list'));
     updateSave(); showShelf();
   }
@@ -172,6 +194,7 @@
     const places = item.locations.map(r => '• ' + r.name);
     return [item.name, '', sourceTitle(item), ...(rows.length ? rows : ['No recycling source listed.']), ...(item.method ? [item.method] : []),
       '', 'Likely scavenging locations', ...(places.length ? places : [item.scavenge ? 'Found by scavenging. The wiki names no specific building.' : 'No location listed.']),
+      ...(item.uses?.length ? ['', 'Used for', ...useLines(item.uses)] : []),
       '', IndexSearch.wikiURL(item.page)].join('\n');
   }
   async function copy() {
@@ -228,8 +251,12 @@
   $('clear').addEventListener('click', clearSearch); $('closeResults').addEventListener('click', clearSearch);
   $('suggest').addEventListener('click', () => { query.focus(); searchInput(true); });
   $('browse').addEventListener('click', browse); $('copy').addEventListener('click', copy);
+  for(const [id,uses] of [['findView',false],['useView',true]]){
+    $(id).addEventListener('click',()=>{viewingUses=uses;showItem();});
+  }
   $('popout').addEventListener('click', () => {
     const url = new URL('finder.html', location.href); url.searchParams.set('window','1'); url.searchParams.set('item',selected.name);
+    if(viewingUses) url.searchParams.set('view','uses');
     const child = window.open(url.toString(),'dzSalvageReference','popup=yes,width=440,height=650,resizable=yes,scrollbars=yes');
     if (child) child.focus(); else announce('Allow the reference window to open in your browser.');
   });

@@ -2,26 +2,45 @@
 
 An offline item reference for The Last Stand: Dead Zone. Search 1,050 cards for scavenging locations, recycling sources, and documented uses. The catalog includes all 225 entries in the component directory.
 
+## Download and extract
+
+1. [Download Dead-Zone-Salvage-Index-1.3.0.zip](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.3.0/Dead-Zone-Salvage-Index-1.3.0.zip). This ZIP works with the desktop versions of Brave, Google Chrome, and Microsoft Edge.
+2. Extract it to a folder you plan to keep, such as **Documents → Dead Zone Salvage Index**. On Windows, right-click the ZIP and choose **Extract All**. On macOS, double-click the ZIP in Finder.
+3. Open the extracted folder. The folder you’ll select in your browser contains `manifest.json`, `finder.html`, and `assets` together. Keep it in place after installation.
+
 ## Install in Brave
 
-1. In desktop Brave, [download Dead-Zone-Salvage-Index-1.3.0.zip](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.3.0/Dead-Zone-Salvage-Index-1.3.0.zip). You can also find that file under **Assets** on the 1.3.0 release page.
-2. Extract the ZIP to a folder you plan to keep. On Windows, right-click the ZIP and choose **Extract All**. A good destination is a folder named **Dead Zone Salvage Index** inside **Documents**. Open the extracted folder and check that you can see `manifest.json`, `finder.html`, and the `assets` folder together.
-3. Type `brave://extensions` in Brave’s address bar and press **Enter**. Turn on **Developer mode**, then click **Load unpacked**.
-4. In the folder picker, open the folder that directly contains `manifest.json` and click **Select Folder**. A **Dead Zone · Salvage Index** card should appear and show version **1.3.0**. Keep the extracted folder in place while the extension is installed.
-5. Click the **Extensions** puzzle-piece icon on Brave’s toolbar. Find **Dead Zone · Salvage Index** and click the pin beside it.
-6. Click the pinned icon and search **EXO Battery Unit**. **Where to find it** lists the Basic EXO Parts Cache. Choose **Used for** to see recipes including **EXO Base Power**. You can use the index with the game closed.
+1. Type `brave://extensions` in the address bar and press **Enter**.
+2. Turn on **Developer mode**, click **Load unpacked**, and select the extracted folder containing `manifest.json`.
+3. Open the toolbar’s **Extensions** puzzle-piece menu and click the pin beside **Dead Zone · Salvage Index**.
+
+## Install in Google Chrome
+
+1. Type `chrome://extensions` in the address bar and press **Enter**.
+2. Turn on **Developer mode** in the upper-right corner. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
+3. Open the **Extensions** puzzle-piece menu on the toolbar. Click the pin beside **Dead Zone · Salvage Index** to keep its icon visible.
+
+## Install in Microsoft Edge
+
+1. Type `edge://extensions` in the address bar and press **Enter**.
+2. Turn on **Developer mode**. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
+3. Open **Extensions** on the toolbar. Beside **Dead Zone · Salvage Index**, choose **Show in toolbar**. If the Extensions button is hidden, open the **…** menu and choose **Extensions**.
+
+## Check the installation
+
+Click the Salvage Index toolbar icon and search **EXO Battery Unit**. Under **Where to find it**, you should see **EXO Parts Cache - Basic**. Switch to **Used for** to see **EXO Base Power** among its recipes. You can do this with the game closed.
 
 ## Update an existing installation
 
-1. In the same Brave profile, open `brave://extensions` and click **Details** on **Dead Zone · Salvage Index**. Check the folder shown beside **Loaded from**.
-2. Extract the new ZIP and copy its contents into that same folder. Choose **Replace** when prompted. The new `manifest.json` should sit directly in the original folder.
-3. Return to `brave://extensions` and click the circular **Reload** arrow on the Salvage Index card. Check for version **1.3.0**, then reopen the toolbar popup. Updating in place preserves your saved items and recent lookups.
+1. Use the same browser profile where you installed Salvage Index. Open its extensions page using the address above for your browser.
+2. Extract the updated ZIP. Copy its contents into the original extension folder and choose **Replace** when prompted. The new `manifest.json` belongs directly inside that folder.
+3. On the extensions page, click **Reload** on the Salvage Index card, then reopen its toolbar popup. For this release the card should show **1.3.0**. Updating in the same folder and profile preserves your saved items and recent lookups.
 
 ## Troubleshooting
 
-- **Brave says the manifest is missing.** Open the extracted folder in your file manager. If it contains another folder, go one level deeper until you see `manifest.json`. Choose that folder with **Load unpacked**.
-- **The toolbar icon is missing.** Open the puzzle-piece menu and pin **Dead Zone · Salvage Index**. You can also open its popup from that menu.
-- **The card still shows an older version.** In **Details**, check **Loaded from**, confirm that folder contains the new files, and click **Reload** again.
+- **The browser says the manifest is missing.** Open the extracted folder in your file manager. If there’s another folder inside it, go one level deeper until you see `manifest.json`. Choose that folder with **Load unpacked**.
+- **The toolbar icon is missing.** Open **Extensions**. In Brave or Chrome, pin **Dead Zone · Salvage Index**. In Edge, choose **Show in toolbar** beside the extension.
+- **An older version still appears.** Check the version in the original folder’s `manifest.json`, then use **Reload** on the extension card in the same browser profile.
 
 ## Using the index
 

@@ -10,6 +10,7 @@
   <script defer src="catalog.js"></script>
   <script defer src="search.js"></script>
   <script defer src="finder.js"></script>
+  <script defer src="updates-panel.js"></script>
 </head>
 <body>
   <div class="app">
@@ -57,7 +58,20 @@
         </article>
       </div>
     </main>
-    <footer class="app-foot"><button id="browse" type="button" class="footer-link"><span>Browse index</span><i class="icon i-arrow"></i></button><a href="credits.html" target="_blank" rel="noopener" class="footer-link credits-link">Sources</a></footer>
+    <footer class="app-foot"><button id="browse" type="button" class="footer-link"><span>Browse index</span><i class="icon i-arrow"></i></button><button id="updatesToggle" type="button" class="footer-link" aria-expanded="false" aria-controls="updatePanel" hidden>Updates</button><a href="credits.html" target="_blank" rel="noopener" class="footer-link credits-link">Sources</a></footer>
+    <section id="updatePanel" class="update-panel" aria-label="Extension updates" hidden>
+      <div class="update-head"><h2>Extension updates</h2><span id="installedVersion"></span></div>
+      <p id="updateMessage" role="status" aria-live="polite"></p>
+      <p id="checkTime" class="update-detail"></p>
+      <div class="update-actions">
+        <button type="button" id="checkUpdate">Check now</button>
+        <a id="releaseDownload" hidden target="_blank" rel="noopener noreferrer"></a>
+      </div>
+      <details><summary>Install a downloaded update</summary>
+        <p>Keep Developer mode on. Extract the ZIP and copy its contents into the folder you originally loaded. Once copying finishes, reload the extension and reopen its toolbar icon. Using the same folder keeps your saved items.</p>
+        <button id="reloadFiles" type="button">Reload installed files</button>
+      </details>
+    </section>
     <p class="sr" id="status" role="status" aria-live="polite" aria-atomic="true"></p>
   </div>
 </body>

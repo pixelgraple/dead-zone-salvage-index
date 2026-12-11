@@ -34,13 +34,23 @@ Click the Salvage Index toolbar icon and search **EXO Battery Unit**. Under **Wh
 
 1. Use the same browser profile where you installed Salvage Index. Open its extensions page using the address above for your browser.
 2. Extract the updated ZIP. Copy its contents into the original extension folder and choose **Replace** when prompted. The new `manifest.json` belongs directly inside that folder.
-3. On the extensions page, click **Reload** on the Salvage Index card, then reopen its toolbar popup. For this release the card should show **1.4.0**. Updating in the same folder and profile preserves your saved items and recent lookups.
+3. On the extensions page, click **Reload** on the Salvage Index card, then reopen its toolbar popup. The extension card shows the version you installed. Updating in the same folder and profile preserves your saved items and recent lookups.
+
+### Hourly update checks in the 1.4.1 preview
+
+[Download the 1.4.1 preview ZIP](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.4.1/Dead-Zone-Salvage-Index-1.4.1.zip). Follow the same install or update steps above. Version 1.4.0 is the stable book-search release. Install the preview once to get the updater.
+
+- Open **Updates → Check now** in the popup for an immediate check. The extension also checks GitHub’s Latest stable release about once an hour while the browser runs. A **NEW** toolbar badge appears when a newer stable version is available. A sleeping computer checks again after waking.
+- Keep **Developer mode** on. Choose **Download ZIP**, extract the files into the original extension folder, then select **Updates → Install a downloaded update → Reload installed files**. You can also use **Reload** on the browser’s extensions page.
+- For an unpacked installation, the browser loads extension code from the folder you selected. Replacing those files is a manual step. Browser-managed updates can activate automatically when a supported distribution channel supplies them. [Chrome extension distribution](https://developer.chrome.com/docs/extensions/how-to/distribute/host-on-linux)
+- Item searches work offline. Update checks request only public release metadata from GitHub. Search terms, bookmarks and recent items stay on your device.
 
 ## Troubleshooting
 
 - **The browser says the manifest is missing.** Open the extracted folder in your file manager. If there’s another folder inside it, go one level deeper until you see `manifest.json`. Choose that folder with **Load unpacked**.
 - **The toolbar icon is missing.** Open **Extensions**. In Brave or Chrome, pin **Dead Zone · Salvage Index**. In Edge, choose **Show in toolbar** beside the extension.
 - **An older version still appears.** Check the version in the original folder’s `manifest.json`, then use **Reload** on the extension card in the same browser profile.
+- **The icon disappears after reload.** Reopen the browser’s extensions page, turn on **Developer mode**, and check that Salvage Index is enabled. Chrome and Brave can disable unpacked extensions on reload when Developer mode is off.
 
 ## Using the index
 

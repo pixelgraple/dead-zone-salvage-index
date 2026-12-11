@@ -1,10 +1,10 @@
 # Dead Zone · Salvage Index
 
-An offline item reference for The Last Stand: Dead Zone. Search 1,050 cards for scavenging locations, recycling sources, and documented uses. The catalog includes all 225 entries in the component directory.
+An offline item reference for The Last Stand: Dead Zone. Version 1.4.0 contains 2,269 cards, including 142 named books and tactics manuals. Look up scavenging locations, documented mission levels, recycling sources and crafting recipes. The catalog includes all 225 entries in the component directory.
 
 ## Download and extract
 
-1. [Download Dead-Zone-Salvage-Index-1.3.0.zip](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.3.0/Dead-Zone-Salvage-Index-1.3.0.zip). This ZIP works with the desktop versions of Brave, Google Chrome, and Microsoft Edge.
+1. [Download Dead-Zone-Salvage-Index-1.4.0.zip](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.4.0/Dead-Zone-Salvage-Index-1.4.0.zip). This ZIP works with the desktop versions of Brave, Google Chrome, and Microsoft Edge.
 2. Extract it to a folder you plan to keep, such as **Documents → Dead Zone Salvage Index**. On Windows, right-click the ZIP and choose **Extract All**. On macOS, double-click the ZIP in Finder.
 3. Open the extracted folder. The folder you’ll select in your browser contains `manifest.json`, `finder.html`, and `assets` together. Keep it in place after installation.
 
@@ -34,7 +34,7 @@ Click the Salvage Index toolbar icon and search **EXO Battery Unit**. Under **Wh
 
 1. Use the same browser profile where you installed Salvage Index. Open its extensions page using the address above for your browser.
 2. Extract the updated ZIP. Copy its contents into the original extension folder and choose **Replace** when prompted. The new `manifest.json` belongs directly inside that folder.
-3. On the extensions page, click **Reload** on the Salvage Index card, then reopen its toolbar popup. For this release the card should show **1.3.0**. Updating in the same folder and profile preserves your saved items and recent lookups.
+3. On the extensions page, click **Reload** on the Salvage Index card, then reopen its toolbar popup. For this release the card should show **1.4.0**. Updating in the same folder and profile preserves your saved items and recent lookups.
 
 ## Troubleshooting
 
@@ -45,6 +45,8 @@ Click the Salvage Index toolbar icon and search **EXO Battery Unit**. Under **Wh
 ## Using the index
 
 Type an item name to see recycling sources and likely scavenging locations. Exact names open immediately. Arrow keys and Enter select a suggestion. Escape clears a search, and `/` focuses the search field. Brave can open the popup with **Alt+Shift+J** when that shortcut is available.
+
+In version 1.4.0, search **book** to browse 142 titles and tactics manuals. Each result gives an acquisition hint. Try **challenge books**, **tactics manuals**, or **book anatomy**. Open a title for its sources and use the back link to return to your place. Map examples identify matching containers in original layouts. A mission level appears when the item article documents its scavenging threshold. Some historical and revival-only items have unverified sources.
 
 Search **EXO Battery Unit** for its cache and crafting uses, or **Tactics Page - Defensive** for its book and manual connections.
 

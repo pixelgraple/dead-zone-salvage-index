@@ -42,6 +42,20 @@ const IndexSearch = (() => {
     if (!key) return [];
     const terms = key.split(' ');
     const stems = terms.map(singular).join(' ');
+    const bookCategory = /^(?:(challenge) books?|(tactics) manuals?|books?)(?: (.+))?$/.exec(key);
+    if (bookCategory) {
+      const [, challenge, tactics, filter] = bookCategory;
+      return index.filter(({item, words}) => item.tags?.includes('book')
+        && (!challenge || item.type === 'Challenge book')
+        && (!tactics || item.type === 'Tactics manual')
+        && (!filter || filter.split(' ').every(term => words.some(word => word.startsWith(term)))))
+        .map(({item}) => ({item, rank: 8}));
+    }
+    const category = ['weapon', 'component', 'gear', 'clothing', 'resource', 'medical item',
+      'crafting kit', 'supply box', 'reward box', 'schematic', 'research note', 'key', 'upgrade token'];
+    if (category.includes(stems) && !index.some(entry => entry.key === key)) {
+      return index.filter(({item}) => normalize(item.type) === stems).map(({item}) => ({item, rank: 8}));
+    }
     function rank(entry) {
       if (entry.key === key) return 0;
       if (entry.aliases.includes(key)) return 1;

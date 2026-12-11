@@ -19,9 +19,9 @@
       <button class="icon-button popout" id="popout" type="button" title="Open in a separate window" aria-label="Open in a separate window"><i class="icon i-popout"></i></button>
     </header>
     <main id="main">
-      <div class="search-box" role="search" aria-label="Material lookup">
+      <div class="search-box" role="search" aria-label="Item lookup">
         <i class="icon i-search"></i>
-        <input type="text" id="query" role="combobox" aria-label="Search materials" aria-autocomplete="list" aria-controls="matches" aria-expanded="false" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="Search items, holidays, or chests…">
+        <input type="text" id="query" role="combobox" aria-label="Search items" aria-autocomplete="list" aria-controls="matches" aria-expanded="false" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="Search items, books, or holidays…">
         <kbd id="slash" aria-hidden="true">/</kbd>
         <button id="suggest" type="button" class="icon-button" aria-label="Show matching items" aria-controls="matches" title="Show matching items" hidden><i class="icon i-chev"></i></button>
         <button id="clear" type="button" class="icon-button" aria-label="Clear search" title="Clear search" hidden><i class="icon i-close"></i></button>
@@ -33,6 +33,7 @@
         <button id="closeResults" class="text-button" type="button">Back to item</button>
       </section>
       <div id="detailView">
+        <button id="backToResults" class="text-button" type="button" hidden>Back to results</button>
         <section class="shelves" aria-label="Item shortcuts">
           <div class="shelf-nav" role="group" aria-label="Shortcut lists">
             <button type="button" class="shelf-tab" data-shelf="quick" aria-pressed="true">Quick picks</button>

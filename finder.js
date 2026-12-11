@@ -109,7 +109,8 @@
     const list=el('ul','use-list');
     for(const entry of entries){
       const row=el('li');
-      row.append(entry.page ? link(entry.name,IndexSearch.wikiURL(entry.page),'use-link') : indexedName(entry.name,'use-link'));
+      const href = entry.url || (entry.page && IndexSearch.wikiURL(entry.page));
+      row.append(href ? link(entry.name,href,'use-link') : indexedName(entry.name,'use-link'));
       if(entry.note) row.append(el('small','use-note',entry.note));
       if(entry.children) row.append(useList(entry.children));
       list.append(row);
@@ -129,10 +130,11 @@
     query.setAttribute('aria-expanded', 'false'); query.removeAttribute('aria-activedescendant');
     $('itemType').textContent = (item.event ? 'Event · ' : '') + item.type + (item.gameId ? ' · Original game' : '');
     $('itemName').textContent = item.name; $('itemArt').src = 'assets/item-' + artFor(item) + '.png';
-    $('article').href = referenceURL(item); $('articleLabel').textContent = item.sourceUrl ? 'Game directory' : 'Wiki entry'; $('article').setAttribute('aria-label',item.name + ' source');
+    $('article').href = referenceURL(item); $('articleLabel').textContent = item.sourceLabel || (item.sourceUrl ? 'Game directory' : 'Wiki entry'); $('article').setAttribute('aria-label',item.name + ' source');
     const recycle = section(sourceTitle(item), 'salvage', 'recycle');
     if (item.recycle.length) showSources(recycle, item);
-    else if (!item.routes?.length && (!item.gameId || (!item.method && !item.boxSources?.length))) recycle.append(el('p', 'fact-note', item.gameId ? 'Acquisition source unverified.' : 'No recycling source listed.'));
+    else if (!item.gameId && !item.routes?.length && !item.method && sourceTitle(item).startsWith('Recycle')) recycle.append(el('p','fact-note','No recycling source listed.'));
+    else if (!item.routes?.length && !item.method && !item.boxSources?.length && !item.scavenge && !item.locations.length && !item.mapExamples?.length) recycle.append(el('p', 'fact-note', 'Acquisition source unverified.'));
     if (item.routes?.length) recycle.append(useList(item.routes));
     if (item.method) {
       const method = el('p', 'method');
@@ -145,15 +147,22 @@
       recycle.append(boxes);
     }
     const places = section('Likely scavenging locations','pin','place');
+    if (item.anyMissionArea) places.append(el('p','fact-note','Any mission area, including low-level neighborhoods.'));
+    if (item.missionMinimum != null) places.append(el('p','level-note','Mission level ' + item.missionMinimum + '+'));
     if (item.locations.length) sourceList(places, item.locations);
-    else places.append(el('p','fact-note', item.scavenge ? 'Found by scavenging. The wiki names no specific building.' : 'No location listed.'));
+    if (item.mapExamples?.length) {
+      if (item.scavenge) places.append(el('p','fact-note','Found by scavenging. The wiki names no specific building.'));
+      places.append(el('p','group-name','Examples from original map layouts'), useList(item.mapExamples),
+        el('p','fact-note','These maps contain matching searchable containers. Drop odds by building are unverified.'));
+    }
+    if (!item.anyMissionArea && !item.locations.length && !item.mapExamples?.length) places.append(el('p','fact-note', item.scavenge ? 'Found by scavenging. The wiki names no specific building.' : 'No verified scavenging location for this item.'));
     $('findView').setAttribute('aria-pressed',String(!viewingUses));
     $('useView').setAttribute('aria-pressed',String(viewingUses));
     if(viewingUses){
       const uses=section('Documented uses','book','uses');
       uses.append(item.uses?.length ? useList(item.uses) : el('p','fact-note',item.useStatus || 'No verified use in this index yet.'));
       $('facts').replaceChildren(uses);
-    }else $('facts').replaceChildren(recycle, places);
+    }else $('facts').replaceChildren(...(recycle.children.length > 1 ? [recycle, places] : [places]));
     $('copy').replaceChildren(icon('copy'), el('span','', 'Copy list'));
     updateSave(); showShelf();
   }
@@ -173,7 +182,11 @@
     list.forEach((item, i) => {
       const option = el('div','option'); option.id = 'match-' + i; option.setAttribute('role','option');
       option.setAttribute('aria-selected','false'); option.dataset.index = i;
-      option.append(el('span','',item.name), el('small','',item.type)); wrap.append(option);
+      const title = el('div', 'result-title');
+      title.append(el('span','', item.name));
+      if (item.tags?.includes('book')) title.append(el('small','result-hint',item.routes[0].name));
+      else if (item.missionMinimum != null) title.append(el('small','result-hint','Mission level ' + item.missionMinimum + '+'));
+      option.append(title, el('small','',item.type)); wrap.append(option);
     });
     $('noResult').hidden = list.length > 0;
     if (!list.length) {
@@ -186,11 +199,25 @@
   }
   function syncClear() { const hasText = !!query.value; $('clear').hidden = !hasText; $('slash').hidden = hasText; }
   function select(item, focus = false) {
+    $('backToResults').hidden = true;
     cancelPending(); selected = item; record(item); query.value = ''; syncClear();
     browsing = false; expanded = false; results = []; active = -1;
     showItem(); announce(item.name + ' selected.'); if (focus) query.focus();
   }
+  let lastList;
+  function pickResult(index) {
+    lastList = {text: query.value, browsing, index, scroll: $('matches').scrollTop};
+    select(results[index], true);
+    $('backToResults').textContent = lastList.browsing ? '← All items' : '← Results for “' + lastList.text + '”';
+    $('backToResults').hidden = false;
+  }
+  $('backToResults').addEventListener('click', () => {
+    query.value = lastList.text;
+    if (lastList.browsing) browse(); else searchInput(true);
+    setActive(lastList.index, false); $('matches').scrollTop = lastList.scroll; query.focus();
+  });
   function searchInput(forceList = false) {
+    $('backToResults').hidden = true;
     cancelPending(); syncClear(); browsing = false; expanded = false;
     const text = query.value.trim();
     if (!text) { results = []; showItem(); return; }
@@ -208,8 +235,13 @@
   function copyText(item) {
     const rows = item.recycle.map(r => '• ' + r.name + (r.note ? ' (' + r.note + ')' : '') + (r.group === 'Qualifying variants' ? ' — qualifying variants' : ''));
     const places = item.locations.map(r => '• ' + r.name);
-    return [item.name, '', sourceTitle(item), ...(rows.length ? rows : item.routes?.length ? [] : item.gameId ? (item.method || item.boxSources?.length ? [] : ['Acquisition source unverified.']) : ['No recycling source listed.']), ...useLines(item.routes || []), ...(item.method ? [item.method] : []), ...(item.boxSources?.length ? ['Possible box drops', ...item.boxSources] : []),
-      '', 'Likely scavenging locations', ...(places.length ? places : [item.scavenge ? 'Found by scavenging. The wiki names no specific building.' : 'No location listed.']),
+    if (item.anyMissionArea) places.push('Any mission area, including low-level neighborhoods.');
+    if (item.missionMinimum != null) places.unshift('Mission level ' + item.missionMinimum + '+');
+    if (item.mapExamples?.length) places.push('Example maps with matching containers (original layouts)', ...useLines(item.mapExamples));
+    const acquisition = [...rows, ...useLines(item.routes || []), ...(item.method ? [item.method] : []), ...(item.boxSources?.length ? ['Possible box drops', ...item.boxSources] : [])];
+    if (!acquisition.length && !places.length && !item.scavenge) acquisition.push('Acquisition source unverified.');
+    return [item.name, ...(acquisition.length ? ['', sourceTitle(item), ...acquisition] : []),
+      '', 'Likely scavenging locations', ...(places.length ? places : [item.scavenge ? 'Found by scavenging. The wiki names no specific building.' : 'No verified scavenging location for this item.']),
       ...(item.uses?.length ? ['', 'Used for', ...useLines(item.uses)] : []),
       '', referenceURL(item)].join('\n');
   }
@@ -238,7 +270,7 @@
       if ($('results').hidden) { if (query.value.trim()) searchInput(true); else browse(); return; }
       setActive(active + (e.key === 'ArrowDown' ? 1 : -1));
     } else if (e.key === 'Enter') {
-      if (!$('results').hidden && results[active]) { e.preventDefault(); select(results[active], true); }
+      if (!$('results').hidden && results[active]) { e.preventDefault(); pickResult(active); }
       else if ($('results').hidden && query.value.trim()) { e.preventDefault(); select(selected, true); }
     }
   });
@@ -250,7 +282,7 @@
       e.preventDefault(); e.stopPropagation(); clearSearch();
     }
   });
-  $('matches').addEventListener('click', event => { const row = event.target.closest('[data-index]'); if (row) select(results[Number(row.dataset.index)], true); });
+  $('matches').addEventListener('click', event => { const row = event.target.closest('[data-index]'); if (row) pickResult(Number(row.dataset.index)); });
   $('shelfItems').addEventListener('click', event => {
     const b = event.target.closest('[data-item]'); if (!b) return;
     select(items.get(b.dataset.item));

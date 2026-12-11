@@ -1,0 +1,66 @@
+const IndexSearch = (() => {
+  const aliases = {
+    'Ammunition': ['ammo'], 'Gun Powder': ['gunpowder'], 'Lense': ['lens', 'lenses'],
+    'pH Kit': ['ph testing kit'], 'Sights': ['sight'], 'Electronic Scrap': ['electronics scrap'],
+    'Fore-end': ['forend', 'foreend'], 'Grip': ['handgrip'], 'Fuel': ['f u e l']
+  };
+
+  function normalize(text) {
+    return text.normalize('NFKD').toLowerCase().replace(/\p{Mark}/gu, '')
+      .replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  function singular(word) {
+    if (word.length > 4 && word.endsWith('ies')) return word.slice(0, -3) + 'y';
+    if (/(ches|shes|xes|sses)$/.test(word)) return word.slice(0, -2);
+    if (word.length > 3 && word.endsWith('s') && !/(ss|us|is)$/.test(word)) return word.slice(0, -1);
+    return word;
+  }
+  // Restricted Damerau–Levenshtein also catches a swapped pair in “cylidner”.
+  function distance(a, b, limit) {
+    if (Math.abs(a.length - b.length) > limit) return limit + 1;
+    let older, previous = Array.from({length: b.length + 1}, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const row = [i];
+      for (let j = 1; j <= b.length; j++) {
+        row[j] = Math.min(row[j-1] + 1, previous[j] + 1, previous[j-1] + Number(a[i-1] !== b[j-1]));
+        if (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) {
+          row[j] = Math.min(row[j], older[j-2] + 1);
+        }
+      }
+      older = previous;
+      previous = row;
+    }
+    return previous[b.length];
+  }
+  const index = MATERIALS.map(item => {
+    const key = normalize(item.name);
+    return {item, key, words: key.split(' '), aliases: (aliases[item.name] || []).map(normalize)};
+  });
+  function search(text) {
+    const key = normalize(text);
+    if (!key) return [];
+    const terms = key.split(' ');
+    const stems = terms.map(singular).join(' ');
+    function rank(entry) {
+      if (entry.key === key) return 0;
+      if (entry.aliases.includes(key)) return 1;
+      if (entry.words.map(singular).join(' ') === stems) return 2;
+      if (entry.key.startsWith(key)) return 8;
+      if (entry.words.includes(key)) return 12;
+      if (terms.every(t => entry.words.some(w => w.startsWith(t)))) return 15;
+      if (entry.key.includes(key)) return 21;
+      if (key.length < 4) return Infinity;
+      const limit = key.length >= 7 ? 2 : 1;
+      const d = Math.min(...[entry.key, ...entry.words, ...entry.aliases].map(word => distance(key, word, limit)));
+      return d <= limit ? 30 + d : Infinity;
+    }
+    return index.map(entry => ({item: entry.item, rank: rank(entry)})).filter(hit => Number.isFinite(hit.rank))
+      .sort((a, b) => a.rank - b.rank || a.item.name.localeCompare(b.item.name));
+  }
+  function wikiURL(title) {
+    const [page, fragment] = title.split('#', 2);
+    const path = encodeURIComponent(page.replaceAll(' ', '_'));
+    return 'https://thelaststand.fandom.com/wiki/' + path + (fragment ? '#' + encodeURIComponent(fragment.replaceAll(' ', '_')) : '');
+  }
+  return {search, normalize, wikiURL};
+})();

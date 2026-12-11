@@ -1,0 +1,97 @@
+@import url("assets/glyphs.css");
+@font-face{font-family:"Barlow Condensed";src:url("assets/barlow-condensed.woff2") format("woff2");font-weight:600;font-display:swap}
+:root{color-scheme:light;--ink:#20372e;--muted:#58685d;--green:#204d3c;--deep:#183a30;--line:#d9dbcc;--paper:#f6f4eb;--white:#fffdf6;--accent:#eaa467;--focus:#a24c23;font:14px/1.4 Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html.popup,html.popup body{width:416px;margin:0}
+body{margin:0;background:var(--paper)}
+.app{width:100%;margin:auto;background:var(--paper)}
+html.standalone{min-height:100%;background:#dce1d2}
+.standalone body{min-height:100vh;padding:clamp(0px,5vh,42px) 12px;background:radial-gradient(ellipse at top,#eaf0e4,#d8dece 80%)}
+.standalone .app{max-width:485px;border:1px solid #bac4b1;border-radius:17px;overflow:hidden;box-shadow:0 14px 50px #2a41321a}
+.window body{padding:0;background:var(--paper)}
+.window .app{width:100%;max-width:680px;border:0;border-radius:0;box-shadow:none}
+h1,h2,h3,p{margin:0}
+button,input,a{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.mast :focus-visible{outline-color:#ffd4a6}
+.icon{display:inline-block;flex:0 0 auto;width:17px;height:17px;background:currentColor;mask:var(--glyph) center/contain no-repeat;vertical-align:middle}
+.mast{position:relative;isolation:isolate;display:flex;align-items:center;gap:11px;padding:15px 20px 17px;background:var(--deep);color:#fff8e5;border-bottom:3px solid var(--accent);overflow:hidden}
+.mast:before{content:"";z-index:-1;position:absolute;inset:0 0 0 48%;background:repeating-linear-gradient(125deg,transparent 0 11px,#e7bc8e16 11px 12px);mask-image:linear-gradient(90deg,transparent,#000)}
+.brand{display:block;width:47px;height:47px}
+.game,.item-type,.group-name,.result-header h2{font:600 10px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.game{display:block;margin:0 0 1px 1px;color:#efb982;letter-spacing:.19em}
+h1{font:600 35px/.95 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:-.015em}
+.icon-button{display:inline-grid;place-items:center;width:34px;height:34px;flex-shrink:0;border-radius:7px}
+.popout{margin-left:auto;color:#efeeda;border:1px solid #708a70;background:#183a30b3}
+.popout:hover{background:#365845}
+main{padding:15px 17px 0}
+.search-box{display:flex;align-items:center;gap:9px;border:1px solid #b8c2b1;border-radius:9px;background:#fffef9;padding:0 10px 0 12px;height:43px;box-shadow:0 2px 3px #23372c08}
+.search-box:focus-within{border-color:#497255;box-shadow:0 0 0 2px #5d856120}
+.search-box>.icon{color:#44604d;width:19px;height:19px}
+.search-box input{flex:1;min-width:0;outline:0;border:0;background:transparent;font-size:14px;line-height:1.4;color:#233d30;height:100%}
+.search-box input::placeholder{color:#637263;opacity:1}
+.search-box kbd{color:#677364;border:1px solid #d8dece;border-radius:4px;padding:0 6px;background:#f7f8ed;font:12px/20px Consolas,monospace}
+#clear:hover,#suggest:hover,.save:hover{background:#e8ecde}
+.search-box .icon-button{width:26px;height:28px}.search-box .icon-button+.icon-button{margin-left:-3px}
+.shelves{padding:9px 0 13px}
+.shelf-nav{display:flex;gap:17px;align-items:center}
+.shelf-tab{display:inline-flex;align-items:center;gap:3px;min-height:30px;color:#607062;font-size:12px;font-weight:600;position:relative;padding:1px 0}
+.shelf-tab[aria-pressed=true]{color:#294e3a}
+.shelf-tab[aria-pressed=true]:after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;background:#8b9b71;border-radius:2px}
+.shelf-tab .icon{width:13px;height:13px}
+#savedCount{min-width:0;color:#596959;font:11px/1.2 Consolas,monospace}
+.shelf-list{display:flex;align-items:flex-start;gap:5px;flex-wrap:wrap;max-height:83px;overflow:auto;margin:6px -2px 0;padding:2px}
+.chip{font-size:12px;font-weight:550;line-height:17px;border:1px solid #cbd1c0;border-radius:15px;padding:3px 10px;color:#3c5541;background:#f9f9f0;max-width:100%;overflow-wrap:anywhere}
+.chip:hover{background:#e4ebd9}.chip[aria-pressed=true]{background:#28513b;border-color:#28513b;color:#fff9eb}
+.shelf-empty{font-size:12px;color:var(--muted);padding:3px 0}
+.item-card{border:1px solid #c9ceba;border-radius:12px;background:var(--white);overflow:hidden;box-shadow:0 2px 6px #243a2d09}
+.item-head{display:flex;align-items:center;gap:13px;padding:13px 14px;border-bottom:1px solid var(--line);background:linear-gradient(105deg,#e9eddb,#f5f4e9 83%)}
+.plate{display:grid;place-items:center;flex:0 0 60px;height:60px;overflow:hidden;border:1px solid #bdc7ae;border-radius:9px;background-color:#e0e7d3;background-image:linear-gradient(#4a644b11 1px,transparent 1px),linear-gradient(90deg,#4a644b11 1px,transparent 1px);background-size:9px 9px}
+.plate img{width:58px;height:58px;object-fit:contain}
+.item-title{flex:1;min-width:0}
+.item-type{color:#536950;font-size:10px;letter-spacing:.13em}
+#itemName{font:600 37px/1.04 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:-.015em;overflow-wrap:anywhere;margin-top:1px}
+.save{align-self:center;color:#53694f;border:1px solid #c8cfba;background:#fbfbef}.save[aria-pressed=true]{color:#295739;background:#e2ebd6;border-color:#9aaf88}
+.facts{padding:0 15px}
+.fact{padding:13px 0}.fact+.fact{border-top:1px solid var(--line)}
+.fact h3{display:flex;align-items:center;gap:7px;font-size:13.5px;line-height:19px;font-weight:680;color:#294435;margin-bottom:8px}
+.fact h3 .icon{width:17px;height:17px;color:#507458}.fact.place h3 .icon{color:#925027}
+.fact-note,.method{font-size:12.5px;line-height:1.45;color:var(--muted);margin:4px 0 0}
+.method a{font-weight:600;color:var(--green);text-decoration:underline;text-underline-offset:2px}
+.sources{display:flex;flex-wrap:wrap;align-items:flex-start;gap:5px}
+.source{display:inline-flex;align-items:center;gap:5px;border:1px solid #d4decb;background:#eff3e8;border-radius:5px;padding:4px 8px;font-size:12.5px;line-height:17px;color:#294e36;max-width:100%;overflow-wrap:anywhere}
+a.source:hover{background:#e0ead8;border-color:#aabf9f;text-decoration:none}
+.source .icon{width:10px;height:10px;opacity:.72}
+.place .source{border-color:#e6d4b8;background:#f6ecdc;color:#704928}
+.place a.source:hover{background:#f2dfc5;border-color:#c7a47a}
+.group-name{font-size:9px;letter-spacing:.11em;color:#63705f;margin:8px 0 5px}
+.group-name:first-child{margin-top:0}
+.detailed .sources{display:grid;gap:4px}
+.source-detail{font-size:11.5px;color:var(--muted);line-height:1.4;display:block;margin:2px 0 3px 2px}
+.more,.text-button{display:inline-flex;align-items:center;gap:4px;color:#325f41;font-size:12px;font-weight:650;padding:6px 1px 2px}.more .icon{width:12px;height:12px}.more[aria-expanded=true] .icon{transform:rotate(180deg)}
+.card-foot{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--line);background:#f5f6ec}
+.quiet-link,.footer-link{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:#536650;min-height:24px}
+.quiet-link:hover,.footer-link:hover,.more:hover,.text-button:hover{color:#203e2c;text-decoration:underline;text-underline-offset:3px}
+.quiet-link>.icon{width:14px;height:14px}.quiet-link>.i-external{width:10px;height:10px}
+.app-foot{display:flex;align-items:center;justify-content:space-between;padding:5px 19px 8px}.footer-link{font-size:11px;color:#576955}.footer-link .icon{width:12px;height:12px}
+.results{padding:7px 0 9px}.result-header{display:flex;align-items:center;justify-content:space-between;padding:8px 3px;color:var(--muted)}.result-header h2{font-size:10px}.result-header>span{font:11px Consolas,monospace}
+#matches{max-height:335px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#a5b39a transparent;border-radius:8px}
+.option{display:flex;gap:8px;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:9px 11px;min-height:37px;border-bottom:1px solid #dde1d2;background:#fffdf4;font-size:13.5px;color:var(--ink)}
+.option:hover,.option[aria-selected=true]{background:#e3ebd8}.option[aria-selected=true]{box-shadow:inset 3px 0 #6b815d}
+.option small{font-size:11px;color:#596d56;flex:0 0 auto}.option span{min-width:0;overflow-wrap:anywhere}
+.empty-search{padding:18px 10px;color:var(--muted);font-size:13px}.empty-search a{display:inline-flex;align-items:center;gap:5px;margin-top:7px;color:var(--green);font-weight:600}.empty-search .icon{width:13px;height:13px}
+.manual-copy{width:100%;height:100px;border:1px solid var(--line);border-radius:5px;padding:7px;font:12px/1.4 inherit}
+.credit-body{padding:20px}.credit-body h2{font:600 25px/1.2 "Barlow Condensed",sans-serif;color:var(--deep);margin:14px 0 5px}.credit-body h2:first-child{margin-top:0}.credit-body p{margin:0 0 10px;font-size:13px;line-height:1.55}.credit-body a{text-decoration:underline;text-underline-offset:2px;color:var(--green)}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:350px){.standalone body{padding:0}.standalone .app{border:0;border-radius:0}main{padding:12px 10px 0}.mast{padding:13px 12px}.item-head{gap:8px;padding:10px}.facts{padding:0 10px}.plate{flex-basis:49px;height:49px}.plate img{width:47px;height:47px}.chip{padding-inline:8px}#itemName{font-size:31px}.item-head .save{width:30px}.shelf-nav{gap:12px}}
+@media(max-height:540px){
+  .popup .mast{padding:9px 17px 10px}.popup .brand{width:39px;height:39px}.popup h1{font-size:31px}
+  .popup main{padding-top:9px}.popup .shelves{padding:4px 0 7px}.popup .shelf-list{margin-top:2px}
+  .popup .item-head{padding:8px 13px}.popup .plate{height:50px;flex-basis:50px}.popup .plate img{width:48px;height:48px}
+  .popup .fact{padding:9px 0}.popup .fact h3{margin-bottom:6px}.popup .card-foot{padding:5px 13px}.popup .app-foot{padding:4px 18px 5px}
+}
+@media(forced-colors:active){.icon{background:ButtonText}.shelf-tab[aria-pressed=true],.chip[aria-pressed=true],.option[aria-selected=true]{outline:2px solid Highlight}.brand,.plate{forced-color-adjust:none}}

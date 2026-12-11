@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" class="popup">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Salvage Index · Dead Zone</title>
+  <link rel="icon" href="assets/icon-32.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="search.js"></script>
+  <script defer src="finder.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="mast">
+      <img class="brand" src="assets/icon-128.png" width="47" height="47" alt="">
+      <div class="mast-type"><span class="game">Dead Zone</span><h1>Salvage Index</h1></div>
+      <button class="icon-button popout" id="popout" type="button" title="Open in a separate window" aria-label="Open in a separate window"><i class="icon i-popout"></i></button>
+    </header>
+    <main id="main">
+      <div class="search-box" role="search" aria-label="Material lookup">
+        <i class="icon i-search"></i>
+        <input type="text" id="query" role="combobox" aria-label="Search materials" aria-autocomplete="list" aria-controls="matches" aria-expanded="false" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="Search materials…">
+        <kbd id="slash" aria-hidden="true">/</kbd>
+        <button id="suggest" type="button" class="icon-button" aria-label="Show matching items" aria-controls="matches" title="Show matching items" hidden><i class="icon i-chev"></i></button>
+        <button id="clear" type="button" class="icon-button" aria-label="Clear search" title="Clear search" hidden><i class="icon i-close"></i></button>
+      </div>
+      <section id="results" class="results" aria-label="Search results" hidden>
+        <div class="result-header"><h2 id="resultsTitle">Matches</h2><span id="matchCount"></span></div>
+        <div id="matches" role="listbox" aria-label="Matching items"></div>
+        <div id="noResult" class="empty-search" hidden><p id="emptyMessage"></p><a id="wikiSearch" target="_blank" rel="noopener noreferrer">Search the game wiki <i class="icon i-external"></i></a></div>
+        <button id="closeResults" class="text-button" type="button">Back to item</button>
+      </section>
+      <div id="detailView">
+        <section class="shelves" aria-label="Item shortcuts">
+          <div class="shelf-nav" role="group" aria-label="Shortcut lists">
+            <button type="button" class="shelf-tab" data-shelf="quick" aria-pressed="true">Quick picks</button>
+            <button type="button" class="shelf-tab" data-shelf="recent" aria-pressed="false">Recent</button>
+            <button type="button" class="shelf-tab" data-shelf="saved" aria-pressed="false"><i class="icon i-bookmark"></i>Saved <span id="savedCount"></span></button>
+          </div>
+          <div class="shelf-list" id="shelfItems"></div>
+        </section>
+        <article class="item-card" aria-labelledby="itemName">
+          <header class="item-head">
+            <div class="plate"><img id="itemArt" width="58" height="58" alt=""></div>
+            <div class="item-title"><span class="item-type" id="itemType"></span><h2 id="itemName"></h2></div>
+            <button id="save" type="button" class="icon-button save" aria-pressed="false" aria-label="Save item"><i class="icon i-bookmark"></i></button>
+          </header>
+          <div class="facts" id="facts"></div>
+          <div class="card-foot"><a id="article" class="quiet-link" target="_blank" rel="noopener noreferrer"><i class="icon i-book"></i> Wiki entry <i class="icon i-external"></i></a><button id="copy" class="quiet-link" type="button"><i class="icon i-copy"></i><span>Copy list</span></button></div>
+        </article>
+      </div>
+    </main>
+    <footer class="app-foot"><button id="browse" type="button" class="footer-link"><span>Browse index</span><i class="icon i-arrow"></i></button><a href="credits.html" target="_blank" rel="noopener" class="footer-link credits-link">Sources</a></footer>
+    <p class="sr" id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+  </div>
+</body>
+</html>

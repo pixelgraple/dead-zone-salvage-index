@@ -34,7 +34,8 @@ const IndexSearch = (() => {
   }
   const index = MATERIALS.map(item => {
     const key = normalize(item.name);
-    return {item, key, words: key.split(' '), aliases: (aliases[item.name] || []).map(normalize)};
+    const tags = (item.tags || []).flatMap(tag => normalize(tag).split(' '));
+    return {item, key, tags, words: key.split(' '), aliases: [...(aliases[item.name] || []), ...(item.aliases || [])].map(normalize)};
   });
   function search(text) {
     const key = normalize(text);
@@ -49,6 +50,7 @@ const IndexSearch = (() => {
       if (entry.words.includes(key)) return 12;
       if (terms.every(t => entry.words.some(w => w.startsWith(t)))) return 15;
       if (entry.key.includes(key)) return 21;
+      if (entry.tags.length && terms.every(term => [...entry.tags, ...entry.words].some(word => singular(word) === singular(term)))) return 23;
       if (key.length < 4) return Infinity;
       const limit = key.length >= 7 ? 2 : 1;
       const d = Math.min(...[entry.key, ...entry.words, ...entry.aliases].map(word => distance(key, word, limit)));

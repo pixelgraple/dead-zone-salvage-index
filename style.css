@@ -102,3 +102,5 @@ a.source:hover{background:#e0ead8;border-color:#aabf9f;text-decoration:none}
   .popup .fact{padding:7px 0}.popup .fact h3{margin-bottom:5px}.popup .card-foot{padding:4px 13px}.popup .app-foot{padding:3px 18px}
 }
 @media(forced-colors:active){.icon{background:ButtonText}.shelf-tab[aria-pressed=true],.chip[aria-pressed=true],.option[aria-selected=true]{outline:2px solid Highlight}.brand,.plate{forced-color-adjust:none}}
+
+button.use-link.related-item{padding:0;border:0;background:transparent;font:inherit;color:var(--green);text-decoration:underline;text-align:left;cursor:pointer}

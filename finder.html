@@ -21,7 +21,7 @@
     <main id="main">
       <div class="search-box" role="search" aria-label="Material lookup">
         <i class="icon i-search"></i>
-        <input type="text" id="query" role="combobox" aria-label="Search materials" aria-autocomplete="list" aria-controls="matches" aria-expanded="false" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="Search materials…">
+        <input type="text" id="query" role="combobox" aria-label="Search materials" aria-autocomplete="list" aria-controls="matches" aria-expanded="false" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="Search items, holidays, or chests…">
         <kbd id="slash" aria-hidden="true">/</kbd>
         <button id="suggest" type="button" class="icon-button" aria-label="Show matching items" aria-controls="matches" title="Show matching items" hidden><i class="icon i-chev"></i></button>
         <button id="clear" type="button" class="icon-button" aria-label="Clear search" title="Clear search" hidden><i class="icon i-close"></i></button>
@@ -52,7 +52,7 @@
             <button id="useView" type="button" aria-pressed="false">Used for</button>
           </div>
           <div class="facts" id="facts"></div>
-          <div class="card-foot"><a id="article" class="quiet-link" target="_blank" rel="noopener noreferrer"><i class="icon i-book"></i> Wiki entry <i class="icon i-external"></i></a><button id="copy" class="quiet-link" type="button"><i class="icon i-copy"></i><span>Copy list</span></button></div>
+          <div class="card-foot"><a id="article" class="quiet-link" target="_blank" rel="noopener noreferrer"><i class="icon i-book"></i> <span id="articleLabel">Wiki entry</span> <i class="icon i-external"></i></a><button id="copy" class="quiet-link" type="button"><i class="icon i-copy"></i><span>Copy list</span></button></div>
         </article>
       </div>
     </main>

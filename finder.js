@@ -93,14 +93,23 @@
       more.id = 'more'; more.type = 'button'; more.setAttribute('aria-expanded', String(expanded)); more.append(icon('chev')); block.append(more);
     }
   }
+  function referenceURL(item) { return item.sourceUrl || IndexSearch.wikiURL(item.page); }
   function sourceTitle(item) {
+    if (item.routes?.length || (item.gameId && !item.recycle.length)) return 'How to obtain';
     return item.recycle.length && item.recycle.every(r => r.group === 'Weapons') ? 'Recycle these weapons' : 'Recycle these items';
+  }
+  function indexedName(name, cls) {
+    if (!items.has(name)) return el('span', cls, name);
+    const button = el('button', cls + ' related-item', name);
+    button.type = 'button';
+    button.addEventListener('click', () => select(items.get(name), true));
+    return button;
   }
   function useList(entries) {
     const list=el('ul','use-list');
     for(const entry of entries){
       const row=el('li');
-      row.append(entry.page ? link(entry.name,IndexSearch.wikiURL(entry.page),'use-link') : el('span','',entry.name));
+      row.append(entry.page ? link(entry.name,IndexSearch.wikiURL(entry.page),'use-link') : indexedName(entry.name,'use-link'));
       if(entry.note) row.append(el('small','use-note',entry.note));
       if(entry.children) row.append(useList(entry.children));
       list.append(row);
@@ -118,15 +127,22 @@
     $('detailView').hidden = false; $('results').hidden = true;
     $('suggest').hidden = !query.value.trim() || results.length < 2;
     query.setAttribute('aria-expanded', 'false'); query.removeAttribute('aria-activedescendant');
-    $('itemType').textContent = (item.event ? 'Event · ' : '') + item.type;
+    $('itemType').textContent = (item.event ? 'Event · ' : '') + item.type + (item.gameId ? ' · Original game' : '');
     $('itemName').textContent = item.name; $('itemArt').src = 'assets/item-' + artFor(item) + '.png';
-    $('article').href = IndexSearch.wikiURL(item.page); $('article').setAttribute('aria-label',item.name + ' wiki entry');
+    $('article').href = referenceURL(item); $('articleLabel').textContent = item.sourceUrl ? 'Game directory' : 'Wiki entry'; $('article').setAttribute('aria-label',item.name + ' source');
     const recycle = section(sourceTitle(item), 'salvage', 'recycle');
     if (item.recycle.length) showSources(recycle, item);
-    else recycle.append(el('p', 'fact-note', 'No recycling source listed.'));
+    else if (!item.routes?.length && (!item.gameId || (!item.method && !item.boxSources?.length))) recycle.append(el('p', 'fact-note', item.gameId ? 'Acquisition source unverified.' : 'No recycling source listed.'));
+    if (item.routes?.length) recycle.append(useList(item.routes));
     if (item.method) {
       const method = el('p', 'method');
-      method.append(link(item.method, IndexSearch.wikiURL(item.page), '')); recycle.append(method);
+      method.append(link(item.method, referenceURL(item), '')); recycle.append(method);
+    }
+    if (item.boxSources?.length) {
+      recycle.append(el('p','group-name','Possible box drops'));
+      const boxes = el('div','sources');
+      boxes.append(...item.boxSources.map(name => indexedName(name,'source')));
+      recycle.append(boxes);
     }
     const places = section('Likely scavenging locations','pin','place');
     if (item.locations.length) sourceList(places, item.locations);
@@ -135,7 +151,7 @@
     $('useView').setAttribute('aria-pressed',String(viewingUses));
     if(viewingUses){
       const uses=section('Documented uses','book','uses');
-      uses.append(item.uses?.length ? useList(item.uses) : el('p','fact-note','No verified use in this index yet.'));
+      uses.append(item.uses?.length ? useList(item.uses) : el('p','fact-note',item.useStatus || 'No verified use in this index yet.'));
       $('facts').replaceChildren(uses);
     }else $('facts').replaceChildren(recycle, places);
     $('copy').replaceChildren(icon('copy'), el('span','', 'Copy list'));
@@ -192,10 +208,10 @@
   function copyText(item) {
     const rows = item.recycle.map(r => '• ' + r.name + (r.note ? ' (' + r.note + ')' : '') + (r.group === 'Qualifying variants' ? ' — qualifying variants' : ''));
     const places = item.locations.map(r => '• ' + r.name);
-    return [item.name, '', sourceTitle(item), ...(rows.length ? rows : ['No recycling source listed.']), ...(item.method ? [item.method] : []),
+    return [item.name, '', sourceTitle(item), ...(rows.length ? rows : item.routes?.length ? [] : item.gameId ? (item.method || item.boxSources?.length ? [] : ['Acquisition source unverified.']) : ['No recycling source listed.']), ...useLines(item.routes || []), ...(item.method ? [item.method] : []), ...(item.boxSources?.length ? ['Possible box drops', ...item.boxSources] : []),
       '', 'Likely scavenging locations', ...(places.length ? places : [item.scavenge ? 'Found by scavenging. The wiki names no specific building.' : 'No location listed.']),
       ...(item.uses?.length ? ['', 'Used for', ...useLines(item.uses)] : []),
-      '', IndexSearch.wikiURL(item.page)].join('\n');
+      '', referenceURL(item)].join('\n');
   }
   async function copy() {
     const item = selected, text = copyText(item); let ok = false;

@@ -17,6 +17,7 @@
     const diff = release ? canonical(release.version).localeCompare(canonical(installed), 'en', {numeric: true}) : 0;
     const update = diff > 0;
     toggle.hidden = false;
+    toggle.classList.toggle('available',update);
     toggle.textContent = update ? 'Update available' : 'Updates';
     const link = byId('releaseDownload');
     link.hidden = !update;

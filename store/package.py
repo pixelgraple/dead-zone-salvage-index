@@ -33,10 +33,11 @@ replace_once(r'<button id="updatesToggle".*?</button>',
              '<a class="footer-link" href="recording.html" target="_blank" rel="noopener">Recording</a>')
 replace_once(r'    <section id="updatePanel".*?</section>\n', '')
 files["finder.html"] = finder.encode()
-for name in ("catalog.js", "community-view.js", "community-worker.js", "community.js",
+for name in ("catalog.js", "catalog-levels.js", "community-view.js", "community-worker.js", "community.js",
              "credits.html", "field-log.css", "field-log.html", "field-log.js", "finder.js",
+             "fair-trade.css", "fair-trade.js", "fair-trade-data.js",
              "live-pickups.js", "loot-collector.js", "loot-reader.js", "loot-store.js",
-             "loot-worker.js", "search.js", "style.css"):
+             "loot-worker.js", "search.js", "style.css","range.css"):
     files[name] = (root / name).read_bytes()
 for name in ("managed-worker.js", "recording.html", "recording.js"):
     files[name] = (root / "store" / name).read_bytes()

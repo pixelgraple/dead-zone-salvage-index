@@ -1,6 +1,12 @@
 (() => {
   const $=id=>document.getElementById(id);
   const node=(tag,cl,t)=>{const e=document.createElement(tag);e.className=cl;e.textContent=t;return e;};
+  let range=CommunityLoot.rangeFrom(new URLSearchParams(location.search));
+  const rangeUI=CommunityLoot.makeRangeForm(range,next=>{
+    range=next;
+    const u=new URL(location.href);CommunityLoot.writeRange(u.searchParams,range);history.replaceState(history.state,'',u);void refresh();
+  });
+  $('community-levels').append(rangeUI.form);
   let serial=0,timer,controller;
   const plural=(n,word)=>n+' '+word+(Number(n)===1?'':'s');
   const tip=node('aside','community-tip','');tip.id='community-tip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.append(tip);
@@ -10,13 +16,14 @@
   function preview(btn,name){
     hideTip();tipButton=btn;
     tipTimer=setTimeout(async()=>{
-      const building=$('cb').value,level=$('cl').value,key=JSON.stringify([name,building,level]);let result=previews.get(key);
-      try{if(!result||Date.now()-result.at>60000){result={at:Date.now(),data:await CommunityLoot.search(name,building,level,undefined,true)};previews.set(key,result);}}
+      const building=$('cb').value,level=range,zone=$('cz')?.value||'',key=JSON.stringify([name,building,level,zone]);let result=previews.get(key);
+      try{if(!result||Date.now()-result.at>60000){result={at:Date.now(),data:await CommunityLoot.search(name,building,level,undefined,true,zone)};previews.set(key,result);}}
       catch{return;}
       if(tipButton!==btn||!btn.isConnected)return;
-      tip.replaceChildren(node('h3','',name),node('p','',level?'Mission level '+level:'Recorded locations'));
-      for(const r of result.data.locations.filter(x=>x.hits>0).slice(0,5)){
-        const row=node('div','rate','');row.append(node('span','',r.building),node('b','',CommunityLoot.percent(r)),node('span','',r.hits+'/'+r.runs));tip.append(row);
+      tip.replaceChildren(node('h3','',name),node('p','',CommunityLoot.rangeLabel(range)));
+      const rankedZones=result.data.zones?.filter(x=>x.hits>0)||[];
+      for(const r of (rankedZones.length?rankedZones:result.data.locations.filter(x=>x.hits>0)).slice(0,5)){
+        const row=node('div','rate','');row.append(node('span','',r.district||r.building),node('b','',CommunityLoot.percent(r)),node('span','',r.hits+'/'+r.runs));tip.append(row);
       }
       for(const r of result.data.sightings||[])tip.append(node('p','sub',r.building+' · '+plural(r.units,'unit')+' observed during play'));
       btn.setAttribute('aria-describedby',tip.id);tip.hidden=false;const b=btn.getBoundingClientRect(),t=tip.getBoundingClientRect();
@@ -24,7 +31,10 @@
     },180);
   }
   document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});addEventListener('resize',hideTip);
-  function choices(id,title,names){const el=$(id),old=el.value;el.replaceChildren(new Option(title,''));for(const v of names)el.add(new Option(v,String(v)));el.value=old;}
+  function choices(id,title,names){const el=$(id);if(!el)return;const old=el.value;el.replaceChildren(new Option(title,''));for(const v of names)el.add(new Option(v,String(v)));el.value=old;}
+  function rateRow(r,label){
+    const row=node('div','rate','');row.append(node('span','',label),node('strong','',CommunityLoot.percent(r)),node('small','',r.hits+' / '+plural(r.runs,'mission')+' · '+plural(r.units,'unit')));return row;
+  }
   let rendered='';
   async function refresh(quiet=false){
     if(quiet!==true)hideTip();
@@ -32,21 +42,32 @@
     const term=$('cq').value.trim();
     if(quiet!==true)$('community-status').textContent='Checking community reports…';
     try{
-      const data=await CommunityLoot.search(term,$('cb').value,$('cl').value,controller.signal,$('cx').checked);if(token!==serial)return;
-      const signature=JSON.stringify([term,$('cb').value,$('cl').value,$('cx').checked,data]);
+      const zone=$('cz')?.value||'';
+      const data=await CommunityLoot.search(term,$('cb').value,range,controller.signal,$('cx').checked,zone);if(token!==serial)return;
+      const signature=JSON.stringify([term,zone,$('cb').value,range,$('cx').checked,data]);
       if(quiet===true&&signature===rendered)return;
       rendered=signature;previews.clear();hideTip();
       choices('cb','All buildings',[...new Set(data.facets.map(f=>f.building))].sort());
-      choices('cl','All levels',[...new Set(data.facets.map(f=>Number(f.level)))].sort((a,b)=>a-b));
-      $('community-status').textContent=plural(data.reports,'complete report')+' across the selected locations and levels.';
+      choices('cz','All zones',data.districts||[]);
+      $('community-status').textContent=plural(data.reports,'complete report')+' for these filters.';
       const rows=$('community-rates');rows.replaceChildren();
       if(term){
-        rows.append(node('h3','','Where players found it'));
+        if($('cx').checked && Array.isArray(data.topPlaces)){
+          rows.append(node('h3','','Top reported places'),CommunityLoot.placeList(data.topPlaces,range));
+        }
+        if(Array.isArray(data.zones)){
+          rows.append(node('h3','','Find rate by zone'));
+          if(!data.zones.length)rows.append(node('p','sub','No complete reports with a known zone for these filters yet.'));
+          for(const r of data.zones)rows.append(rateRow(r,r.district));
+          if(data.unknownDistrictReports)rows.append(node('p','sub',plural(data.unknownDistrictReports,'complete report')+' with the zone unrecorded · '+data.unknownDistrictHits+' with a matching find.'));
+        }
+        rows.append(node('h3','','Find rate by building'));
         if(!data.locations.length)rows.append(node('p','sub','No complete reports for these filters yet.'));
-        for(const r of data.locations){const row=node('div','rate','');row.append(node('span','',r.building),node('strong','',CommunityLoot.percent(r)),node('small','',r.hits+' / '+plural(r.runs,'mission')+' · '+plural(r.units,'unit')));rows.append(row);}
+        for(const r of data.locations)rows.append(rateRow(r,r.building));
       }
       if(data.sightings?.length){
         rows.append(node('h3','','Observed during play'));
+        for(const r of data.zoneSightings||[])rows.append(node('p','sub',r.district+' · '+plural(r.missions,'partial mission')+' with a matching pickup'));
         for(const r of data.sightings){const row=node('div','rate','');row.append(node('span','',r.building),node('strong','',plural(r.units,'unit')),node('small','',plural(r.missions,'partial mission')));rows.append(row);}
       }
       const results=$('community-names');results.replaceChildren();
@@ -57,7 +78,7 @@
   }
   $('cq').value=new URLSearchParams(location.search).get('item')||'';
   $('cx').checked=new URLSearchParams(location.search).get('exact')==='1';
-  for(const id of ['cq','cb','cl','cx'])$(id).addEventListener('input',()=>{serial++;controller?.abort();clearTimeout(timer);timer=setTimeout(refresh,180);});
+  for(const id of ['cq','cz','cb','cx'])$(id)?.addEventListener('input',()=>{serial++;controller?.abort();clearTimeout(timer);timer=setTimeout(refresh,180);});
   $('community-refresh').onclick=()=>void refresh();window.addEventListener('salvage-submitted',()=>void refresh());
   void refresh();
   setInterval(()=>{if(!document.hidden&&!tipButton)void refresh(true);},8000);

@@ -1,12 +1,112 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Community finds · Salvage Index</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="field-log.css"><link rel="icon" href="assets/icon-32.png"><script defer src="community.js?v=160c"></script><script defer src="community-view.js"></script><script defer src="loot-store.js"></script><script defer src="field-log.js"></script></head>
-<body class="journal"><main class="journal-page">
-<header class="journal-mast"><a href="finder.html">‹ Salvage Index</a><h1>Community finds</h1><p>Search items found by players. Find rates use complete mission reports. Live pickups appear as soon as players find them.</p></header>
-<section aria-label="Community loot search"><div class="filters"><label>Find an item<input id="cq" type="search" maxlength="160" placeholder="Try Battery or M1911 Pistol"></label><label>Building<select id="cb"><option value="">All buildings</option></select></label><label>Mission level<select id="cl"><option value="">All levels</option></select></label></div><label class="exact-toggle"><input type="checkbox" id="cx"> Exact item name</label><div class="community-panel"><div class="log-heading"><p id="community-status" aria-live="polite"></p><button id="community-refresh" class="text-button">Refresh</button></div><div id="community-rates"></div><h3 id="community-items-title">Items found by players</h3><div id="community-names"></div></div></section>
-<details id="mine"><summary>My mission reports</summary>
-<section class="field-controls"><div class="tool-row"><button id="import">Import reports</button><input type="file" accept=".json,application/json" id="file" hidden><button id="export">Export reports</button></div><p id="notice" role="status"></p></section>
-<section class="filters"><label>Find a drop<input id="term" type="search" maxlength="180" placeholder="Item name, e.g. M1911 Pistol"></label><label>Building<select id="building"><option value="">All buildings</option></select></label><label>Mission level<select id="level"><option value="">All levels</option></select></label></section>
-<section id="odds" aria-live="polite"></section>
-<div class="log-heading"><h2>Returned missions</h2><span id="total"></span></div>
-<div id="runs"></div><p class="local-note">Your detailed item cards stay in this browser. The community index receives item names, quantities, building and mission level as pickups appear and reports are completed.</p></details>
-</main><aside id="item-tip" role="tooltip" hidden></aside></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Community finds · Salvage Index</title>
+  <link rel="icon" href="assets/icon-32.png">
+  <link rel="stylesheet" href="range.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="field-log.css">
+  <script defer src="community.js"></script>
+  <script defer src="community-view.js"></script>
+  <script defer src="loot-store.js"></script>
+  <script defer src="field-log.js"></script>
+</head>
+<body class="journal">
+  <header class="journal-header">
+    <div class="journal-inner">
+      <a class="journal-brand" href="finder.html" aria-label="Salvage Index">
+        <img src="assets/hazard.svg" width="42" height="42" alt="">
+        <span>Dead Zone<small>Salvage Index</small></span>
+      </a>
+      <nav aria-label="Salvage Index sections">
+        <a href="finder.html?browse=1"><i class="icon i-salvage" aria-hidden="true"></i>Item catalog</a>
+        <a href="finder.html?tab=trades"><svg class="ui" aria-hidden="true"><use href="assets/controls.svg#exchange"/></svg>Fair Trade</a>
+        <a href="#community" aria-current="page"><svg class="ui" aria-hidden="true"><use href="assets/controls.svg#people"/></svg>Community finds</a>
+      </nav>
+    </div>
+  </header>
+  <main class="journal-page">
+    <div class="journal-mast">
+      <div class="journal-game">The Last Stand <span aria-hidden="true">//</span> Dead Zone</div>
+      <h1>Community <em>finds</em></h1>
+      <p>Compare loot by map zone, building, and level.</p>
+    </div>
+    <div class="journal-inner">
+      <section id="community" aria-label="Community loot search">
+        <div class="journal-filters">
+          <div class="filters">
+            <label>Find an item
+              <span class="journal-search"><i class="icon i-search" aria-hidden="true"></i><input id="cq" type="search" maxlength="160" placeholder="Try Battery or Copper Wire"></span>
+            </label>
+            <label>Map zone<select id="cz"><option value="">All zones</option></select></label>
+            <label>Building<select id="cb"><option value="">All buildings</option></select></label>
+          </div>
+          <div class="journal-range">
+            <div id="community-levels"></div>
+            <label class="exact-toggle"><input type="checkbox" id="cx"> Exact item name</label>
+          </div>
+        </div>
+        <div class="community-panel">
+          <div class="log-heading"><p id="community-status" aria-live="polite"></p><button id="community-refresh" class="text-button" type="button">Refresh</button></div>
+          <div id="community-rates"></div>
+          <h2 id="community-items-title">Items found by players</h2>
+          <div id="community-names"></div>
+        </div>
+        <aside class="journal-settings" aria-label="Community settings">
+          <section class="journal-sharing">
+            <h2>Report sharing</h2>
+            <div class="zone-sharing">
+              <label>Share map zones<input type="checkbox" id="share-districts" aria-describedby="zone-note" disabled></label>
+              <p id="zone-note">Include the in-game district in new missions and reports you already shared. Imported field logs stay local.</p>
+            </div>
+            <div class="zone-sharing">
+              <label>Share item levels<input type="checkbox" id="share-item-levels" aria-describedby="level-note" disabled></label>
+              <p id="level-note">Include the levels printed on item cards in future completed reports.</p>
+            </div>
+          </section>
+          <section class="journal-guide">
+            <h2>Reading find rates</h2>
+            <p>Only complete mission reports count. If two of ten trips to a building turn up an item, its find rate there is 20%.</p>
+            <p>Live pickups appear separately until the mission report is complete.</p>
+          </section>
+        </aside>
+      </section>
+      <details id="mine">
+        <summary><i class="icon i-book" aria-hidden="true"></i>My mission reports<i class="icon i-chev" aria-hidden="true"></i></summary>
+        <section class="field-controls" aria-label="Report backups">
+          <div class="tool-row">
+            <button id="import" type="button">Import reports</button>
+            <input type="file" accept=".json,application/json" id="file" hidden>
+            <button id="export" type="button">Export reports</button>
+          </div>
+          <p id="notice" role="status"></p>
+        </section>
+        <div class="journal-filters">
+          <div class="filters">
+            <label>Find a drop
+              <span class="journal-search"><i class="icon i-search" aria-hidden="true"></i><input id="term" type="search" maxlength="180" placeholder="Try Battery or Copper Wire"></span>
+            </label>
+            <label>Map zone<select id="district"><option value="">All zones</option></select></label>
+            <label>Building<select id="building"><option value="">All buildings</option></select></label>
+          </div>
+          <div id="local-levels"></div>
+        </div>
+        <section id="odds" aria-live="polite"></section>
+        <div class="log-heading"><h2>Returned missions</h2><span id="total"></span></div>
+        <div id="runs"></div>
+        <p class="local-note">Your detailed item cards stay in this browser. As you pick up loot and complete missions, the community index receives item names, quantities, building, mission level and, if you enable sharing above, map zone and item levels.</p>
+      </details>
+    </div>
+  </main>
+  <footer class="journal-footer">
+    <div class="journal-inner">
+      <span>Dead Zone <b aria-hidden="true">//</b> Unofficial companion</span>
+      <a href="credits.html">Sources &amp; credits</a>
+    </div>
+  </footer>
+  <aside id="item-tip" role="tooltip" hidden></aside>
+</body>
+</html>

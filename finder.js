@@ -6,7 +6,10 @@
   document.documentElement.className = popup ? 'popup' : (params.has('window') ? 'standalone window' : 'standalone');
   $('popout').hidden = params.has('window');
   const items = new Map(MATERIALS.map(item => [item.name, item]));
+  const artwork = new Map(Object.entries(ITEM_ART));
   const quickPicks = ['Cylinder', 'Wire', 'Insulation', 'Grip'];
+  const featured = ['Cylinder','Copper Wire','Insulation','Grip','Wire','Heavy Fabric'];
+  const catalog = [...featured.map(name=>items.get(name)).filter(Boolean), ...MATERIALS.filter(item=>!featured.includes(item.name))];
   const prefix = 'dz-salvage-1/';
   const memory = new Map();
   function read(key) {
@@ -21,14 +24,73 @@
   }
   const isSaved = name => Boolean(read('saved/' + name));
   function library(list) {
-    return MATERIALS.map(item => ({name: item.name, when: Number(read(list + '/' + item.name)) || 0}))
+    const keys=new Set(memory.keys());
+    try{for(const key of Object.keys(localStorage))if(key.startsWith(prefix))keys.add(key.slice(prefix.length));}catch{}
+    return [...keys].filter(k=>k.startsWith(list+'/')).map(k => ({name:k.slice(list.length+1),when:Number(read(k))||0}))
       .filter(record => record.when).sort((a,b) => b.when - a.when || a.name.localeCompare(b.name)).map(record => record.name);
   }
   const query = $('query');
-  let selected = items.get(params.get('item')) || items.get(read('last')) || items.get('Cylinder');
+  const lastName=read('last');
+  let selected = items.get(params.get('item')) || (lastName && (items.get(lastName)||IndexSearch.reportedItem(lastName))) || items.get('Cylinder');
   let shelf = 'quick', results = [], active = -1, browsing = false, expanded = false;
   let pendingRecent = null, commitTimer, feedbackTimer;
   let viewingUses=params.get('view')==='uses';
+  const initialRange=params.has('minLevel')||params.has('maxLevel')||params.has('levelType')?params:new URLSearchParams(read('level-range')||'');
+  let range=CommunityLoot.rangeFrom(initialRange), sourceMode=read('lookup-source')==='community'?'community':'all',category=read('lookup-type')||'';
+  let feedNames=new Set(),feedController,feedKey='',feedReady=false,showAllFor=read('all-ranks-for')||'';
+  const nameKey=s=>s.trim().toLowerCase();
+  const canon=new Map(MATERIALS.map(i=>[nameKey(i.name),i]));
+  const scopeKey=()=>CommunityLoot.writeRange(new URLSearchParams(),range).toString();
+  function qualifies(item){
+    return (!category || (category==='Book'?item.tags?.includes('book'):item.type===category))
+      && (sourceMode==='community'?feedNames.has(nameKey(item.name)):CommunityLoot.referenceMatch(item,range)||feedNames.has(nameKey(item.name)));
+  }
+  function extraItems(){
+    return [...feedNames].filter(k=>!canon.has(k)).map(k=>reportedItems.get(k)).filter(Boolean);
+  }
+  const reportedItems=new Map();
+  function filterLabel(){
+    $('filterSummary').textContent=[CommunityLoot.rangeLabel(range),category,sourceMode==='community'?'Community':''].filter(Boolean).join(' · ');
+  }
+  async function loadNames(){
+    const key=scopeKey();if(feedKey===key && (feedReady||feedController))return;
+    feedController?.abort();const controller=new AbortController();feedController=controller;feedKey=key;feedReady=false;feedNames=new Set();
+    $('filterState').replaceChildren(document.createTextNode('Loading reported items…'));
+    try{
+      const data=await CommunityLoot.directory(range,AbortSignal.any([controller.signal,AbortSignal.timeout(12000)]));
+      if(controller!==feedController)return;
+      for(const name of data.names){
+        if(typeof name!=='string'||!name.trim())continue;
+        const k=nameKey(name);feedNames.add(k);
+        if(!canon.has(k)){
+          const item=reportedItems.get(k)||IndexSearch.reportedItem(name);
+          reportedItems.set(k,item);items.set(item.name,item);
+        }
+      }
+      feedReady=true;$('filterState').replaceChildren();
+    }catch{
+      if(controller!==feedController)return;
+      $('filterState').textContent='Community finds unavailable. ';
+      const retry=el('button','text-button','Retry');retry.onclick=loadNames;$('filterState').append(retry);
+    }finally{
+      if(controller===feedController){feedController=null;if(!$('results').hidden){if(browsing)browse(false);else searchInput(true);}}
+    }
+  }
+  function refreshFilters(){
+    filterLabel();void loadNames();
+    if(browsing)browse(false);else if(query.value.trim())searchInput();else showItem();
+  }
+  function applyRange(next){
+    range=next;showAllFor=CommunityLoot.active(next)?'':selected.name;write('all-ranks-for',showAllFor);write('level-range',scopeKey());refreshFilters();
+  }
+  const rangeControl=CommunityLoot.makeRangeForm(range,applyRange);
+  $('rangeControls').append(rangeControl.form);
+  $('lookupSource').value=sourceMode;$('lookupType').value=category;
+  $('lookupFilters').ontoggle=()=>{if($('lookupFilters').open)void loadNames();};
+  $('lookupSource').onchange=()=>{sourceMode=$('lookupSource').value;write('lookup-source',sourceMode);filterLabel();void loadNames();browse(false);};
+  $('lookupType').onchange=()=>{category=$('lookupType').value;write('lookup-type',category);filterLabel();void loadNames();if(query.value.trim())searchInput(true);else browse(false);};
+  $('browseFiltered').onclick=()=>{void loadNames();browse(false);};
+  $('editLevels').onclick=()=>{$('lookupFilters').open=true;rangeControl.form.elements.minLevel.focus();};
   const el = (tag, cls, text) => {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -49,11 +111,18 @@
     for (const tab of document.querySelectorAll('[data-shelf]')) tab.setAttribute('aria-pressed', String(tab.dataset.shelf === shelf));
     const names = shelf === 'quick' ? quickPicks : shelf === 'saved' ? saved : library('recent').slice(0, 10);
     const list = $('shelfItems'); list.replaceChildren();
+    list.classList.toggle('quick',shelf==='quick');
     if (!names.length) {
       list.append(el('p', 'shelf-empty', shelf === 'saved' ? 'Bookmark an item to keep it here.' : 'Items you look up will appear here.'));
     }
     for (const name of names) {
       const b = el('button', 'chip', name); b.type = 'button'; b.dataset.item = name;
+      if (shelf === 'quick') {
+        const img = el('img');
+        img.alt = ''; img.width = img.height = 23;
+        showArt(img, items.get(name));
+        b.prepend(img);
+      }
       b.setAttribute('aria-pressed', String(name === selected.name)); list.append(b);
     }
   }
@@ -122,38 +191,91 @@
       ...useLines(entry.children||[],indent+'  ')]);
   }
   const picture = {Cylinder:'cylinder', Wire:'wire', 'Copper Wire':'copper-wire', Insulation:'insulation', Grip:'grip', Cloth:'cloth','Heavy Fabric':'cloth'};
-  function artFor(item) { return picture[item.name] || (item.type === 'Research' ? 'research' : item.type === 'Component' ? 'component' : 'junk'); }
-  let communityTimer;
+  function showArt(img, item, sourceLink) {
+    const entry = artwork.get(item.name);
+    function fallback() {
+      img.onerror = null;
+      const icon = Object.hasOwn(picture,item.name) ? picture[item.name] :
+        item.type === 'Research' ? 'research' : item.type === 'Component' ? 'component' : 'junk';
+      img.src = 'assets/item-' + icon + '.png';
+      if (sourceLink) for (const attr of ['href','title','aria-label']) sourceLink.removeAttribute(attr);
+    }
+    if (!entry) return fallback();
+    const [id, origin, path] = entry;
+    if (sourceLink) {
+      sourceLink.href = origin === 'wiki' ? 'https://thelaststand.fandom.com/wiki/File:' + encodeURIComponent(path)
+        : 'https://github.com/salah-rashad/tlsdz-assets/blob/67a4cea6109ce3bb60170955b1f8f787db27766c/data/' + path.split('/').map(encodeURIComponent).join('/');
+      sourceLink.title = 'View image source for ' + item.name;
+      sourceLink.setAttribute('aria-label',sourceLink.title);
+    }
+    img.onerror = fallback;
+    img.src = 'assets/items/' + id + '.webp';
+  }
+  function tradeImage(name) {
+    const item = items.get(name.split(' · ')[0]);
+    if (!item || !artwork.has(item.name)) return null;
+    const img = el('img');
+    img.alt = ''; img.loading = 'lazy';
+    showArt(img,item);
+    return img;
+  }
+  let communityTimer,rankController,rankSerial=0;
   const communityCache=new Map();
-  function communityHint(name){
+  function communityHint(item){
+    const name=item.name;
+    const scoped=(!CommunityLoot.active(range)&&range.kind==='mission'&&item.missionMinimum&&showAllFor!==name)?
+      {kind:'mission',min:String(item.missionMinimum),max:''}:range;
+    const searchParams=CommunityLoot.writeRange(new URLSearchParams({item:name,exact:'1'}),scoped);
     const a=$('fieldLogItem');
-    a.href='field-log.html?exact=1&item='+encodeURIComponent(name);
+    a.href='field-log.html?'+searchParams;
     a.textContent='Community finds ↗';
     a.title='Search shared reports for '+name;
-    clearTimeout(communityTimer);
-    if(!globalThis.chrome?.runtime?.id)return;
+    const serial=++rankSerial;clearTimeout(communityTimer);rankController?.abort();
+    $('rankSection').hidden=viewingUses;if(viewingUses)return;
+    const label=$('rankScope');label.textContent=CommunityLoot.rangeLabel(scoped);
+    if(scoped!==range){
+      const all=el('button','','Show all levels');all.onclick=()=>{showAllFor=name;write('all-ranks-for',name);communityHint(item);};label.append(' · ',all);
+    }
+    const box=$('rankResults');box.textContent='Checking complete reports…';
     communityTimer=setTimeout(async()=>{
+      const controller=new AbortController();rankController=controller;
       try{
-        const optionalSites=chrome.runtime.getManifest().optional_host_permissions;
-        if(optionalSites && !await chrome.permissions.contains({origins:optionalSites}))return;
-        let hit=communityCache.get(name);
+        let hit=communityCache.get(String(searchParams));
         if(!hit||Date.now()-hit.at>60000){
-          const results=await CommunityLoot.search(name,'','',undefined,true);
-          hit={at:Date.now(),best:results.locations.find(r=>r.hits>0)};communityCache.set(name,hit);
+          const data=await CommunityLoot.search(name,'',scoped,AbortSignal.any([controller.signal,AbortSignal.timeout(12000)]),true);
+          if(!Array.isArray(data.topPlaces))throw Error('Rankings unavailable');
+          hit={at:Date.now(),data};communityCache.set(String(searchParams),hit);
         }
-        if(selected.name===name && hit.best){const r=hit.best;a.textContent=r.building+' · '+r.hits+'/'+r.runs+' ↗';a.title=CommunityLoot.percent(r)+' of '+r.runs+' recorded missions found '+name+'. Open community results.';}
-      }catch{/* The local item catalog remains available offline. */}
-    },300);
+        if(serial!==rankSerial)return;
+        box.replaceChildren(CommunityLoot.placeList(hit.data.topPlaces,scoped));
+        if(hit.data.topPlaces.length)box.append(el('p','rank-note','Ranked by the share of complete missions that found this item. Ties favor larger samples.'));
+        const best=hit.data.zones?.find(r=>r.hits>0)||hit.data.locations.find(r=>r.hits>0);
+        if(best)a.textContent=(best.district||best.building)+' · '+CommunityLoot.percent(best)+' ('+best.hits+'/'+best.runs+') ↗';
+      }catch{
+        if(serial!==rankSerial)return;box.textContent='Community rankings unavailable. ';
+        const retry=el('button','text-button','Retry');retry.onclick=()=>communityHint(item);box.append(retry);
+      }
+    },180);
   }
   function showItem() {
     const item = selected;
-    communityHint(item.name);
+    pendingImages.disconnect();
+    $('matches').replaceChildren();
+    communityHint(item);
     $('detailView').hidden = false; $('results').hidden = true;
     $('suggest').hidden = !query.value.trim() || results.length < 2;
     query.setAttribute('aria-expanded', 'false'); query.removeAttribute('aria-activedescendant');
     $('itemType').textContent = (item.event ? 'Event · ' : '') + item.type + (item.gameId ? ' · Original game' : '');
-    $('itemName').textContent = item.name; $('itemArt').src = 'assets/item-' + artFor(item) + '.png';
-    $('article').href = referenceURL(item); $('articleLabel').textContent = item.sourceLabel || (item.sourceUrl ? 'Game directory' : 'Wiki entry'); $('article').setAttribute('aria-label',item.name + ' source');
+    const guide = document.querySelector('.guide-link');
+    const page = new URL('https://kluxai.org/deadzone/');
+    CommunityLoot.writeRange(page.searchParams,range);
+    page.searchParams.set('item',item.name);
+    guide.href = page.href;
+    guide.title = 'Open ' + item.name + ' in the web field guide';
+    $('itemName').textContent = item.name;
+    showArt($('itemArt'),item,$('itemArt').parentElement);
+    $('article').hidden=!!item.communityOnly;
+    if(!item.communityOnly)$('article').href = referenceURL(item); $('articleLabel').textContent = item.sourceLabel || (item.sourceUrl ? 'Game directory' : 'Wiki entry'); $('article').setAttribute('aria-label',item.name + ' source');
     const recycle = section(sourceTitle(item), 'salvage', 'recycle');
     if (item.recycle.length) showSources(recycle, item);
     else if (!item.gameId && !item.routes?.length && !item.method && sourceTitle(item).startsWith('Recycle')) recycle.append(el('p','fact-note','No recycling source listed.'));
@@ -170,6 +292,7 @@
       recycle.append(boxes);
     }
     const places = section('Likely scavenging locations','pin','place');
+    if(Object.hasOwn(ITEM_LEVELS,item.name))places.append(el('p','level-note','Catalog item levels '+ITEM_LEVELS[item.name].map(([lo,hi])=>lo===hi?lo:lo+'–'+hi).join(', ')));
     if (item.anyMissionArea) places.append(el('p','fact-note','Any mission area, including low-level neighborhoods.'));
     if (item.missionMinimum != null) places.append(el('p','level-note','Mission level ' + item.missionMinimum + '+'));
     if (item.locations.length) sourceList(places, item.locations);
@@ -191,40 +314,97 @@
   }
   function setActive(next, scroll = true) {
     const options = $('matches').children;
+    if (next >= options.length && options.length < results.length) addCards(next+1);
     if (active >= 0 && options[active]) options[active].setAttribute('aria-selected','false');
     active = options.length ? Math.max(0, Math.min(next, options.length-1)) : -1;
     if (active < 0) { query.removeAttribute('aria-activedescendant'); return; }
     options[active].setAttribute('aria-selected','true'); query.setAttribute('aria-activedescendant', options[active].id);
     if (scroll) options[active].scrollIntoView({block:'nearest'});
   }
+  const layoutButtons = document.querySelectorAll('[data-layout]');
+  function setLayout(layout) {
+    $('matches').classList.toggle('grid',layout==='grid');
+    for (const b of layoutButtons) b.setAttribute('aria-pressed',String(b.dataset.layout===layout));
+  }
+  setLayout(read('layout')==='list' ? 'list' : 'grid');
+  for (const b of layoutButtons) b.onclick = () => {
+    write('layout',b.dataset.layout);
+    setLayout(b.dataset.layout);
+    setActive(active);
+    query.focus({preventScroll:true});
+  };
+  const pendingImages = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting || !target.isConnected) continue;
+      pendingImages.unobserve(target);
+      showArt(target,results[target.parentElement.dataset.index]);
+    }
+  },{root:$('matches'),rootMargin:'180px'});
   function showResults(list) {
     results = list; active = -1; $('detailView').hidden = true; $('results').hidden = false;
     $('suggest').hidden = true;
-    $('resultsTitle').textContent = browsing ? 'All items' : 'Matches'; $('matchCount').textContent = String(list.length);
+    $('resultsTitle').textContent = browsing ? (sourceMode==='community'?'Reported items':'Item catalog') : 'Matches';
+    $('matchCount').textContent = list.length.toLocaleString('en-US');
+    const guide = document.querySelector('.guide-link');
+    guide.href = 'https://kluxai.org/deadzone/' + (scopeKey() ? '?' + scopeKey() : '');
+    guide.title = 'Open the web field guide';
+    document.querySelector('.layouts').hidden = !list.length;
+    pendingImages.disconnect();
     const wrap = $('matches'); wrap.replaceChildren();
-    list.forEach((item, i) => {
-      const option = el('div','option'); option.id = 'match-' + i; option.setAttribute('role','option');
-      option.setAttribute('aria-selected','false'); option.dataset.index = i;
-      const title = el('div', 'result-title');
-      title.append(el('span','', item.name));
-      if (item.tags?.includes('book')) title.append(el('small','result-hint',item.routes[0].name));
-      else if (item.missionMinimum != null) title.append(el('small','result-hint','Mission level ' + item.missionMinimum + '+'));
-      option.append(title, el('small','',item.type)); wrap.append(option);
-    });
+    addCards();
     $('noResult').hidden = list.length > 0;
     if (!list.length) {
-      $('emptyMessage').textContent = 'No indexed item matches “' + query.value.trim() + '”.';
+      $('emptyMessage').textContent = feedController?'Checking reported items…':(query.value.trim()?'No matches for “'+query.value.trim()+'” with these filters.':'No items match these filters.');
       $('wikiSearch').href = 'https://thelaststand.fandom.com/wiki/Special:Search?query=' + encodeURIComponent(query.value.trim());
     }
     query.setAttribute('aria-expanded', String(Boolean(list.length))); query.removeAttribute('aria-activedescendant');
     wrap.scrollTop = 0; setActive(0, false);
     announce(list.length ? list.length + ' matching items.' : 'No matching items.');
   }
-  function syncClear() { const hasText = !!query.value; $('clear').hidden = !hasText; $('slash').hidden = hasText; }
+  // Keep opening the popup fast even if thousands of items match.
+  function addCards(minimum=0) {
+    const wrap = $('matches'), start = wrap.children.length;
+    const stop = Math.min(results.length,Math.max(minimum,start+150));
+    const rows = document.createDocumentFragment();
+    for (let i=start;i<stop;i++) {
+      const item = results[i];
+      const option = el('div','option'); option.id = 'match-' + i; option.setAttribute('role','option');
+      option.setAttribute('aria-setsize',String(results.length)); option.setAttribute('aria-posinset',String(i+1));
+      option.setAttribute('aria-selected','false'); option.dataset.index = i;
+      const title = el('div', 'result-title');
+      title.append(el('span','', item.name));
+      const hint = el('small','result-hint');
+      if (item.tags?.includes('book')) hint.textContent=item.routes[0].name;
+      else if (item.missionMinimum != null) hint.textContent='Mission level ' + item.missionMinimum + '+';
+      else if (item.locations.length) hint.append(icon('pin'),item.locations.slice(0,2).map(p=>p.name).join(' · '));
+      else if (item.recycle.length) hint.append(icon('salvage'), item.recycle.length + (item.recycle.length===1?' recycling source':' recycling sources'));
+      if (hint.textContent) title.append(hint);
+      const img = el('img','result-art'); img.alt=''; img.decoding='async';
+      option.append(img,title,el('small','',item.type)); rows.append(option);
+      pendingImages.observe(img);
+    }
+    wrap.append(rows);
+  }
+  $('matches').addEventListener('scroll',({currentTarget:box})=>{
+    if (!$('results').hidden && box.children.length<results.length && box.scrollHeight-box.scrollTop-box.clientHeight<450) addCards();
+  });
+  function syncClear() {
+    const hasText = !!query.value;
+    $('clear').hidden = !hasText; $('slash').hidden = hasText;
+    const action = $('browse');
+    const label = query.value.trim() ? 'Search' : browsing ? 'Filters' : 'Browse';
+    action.querySelector('span').textContent = label;
+    const glyph = {Search:'arrow', Filters:'filters', Browse:'grid'}[label];
+    action.querySelector('use').setAttribute('href','assets/controls.svg#'+glyph);
+    action.title = label==='Browse' ? 'Browse ' + MATERIALS.length.toLocaleString('en-US') + ' items'
+      : label==='Filters' ? 'Show or hide search filters' : 'Search for matching items';
+    action.setAttribute('aria-label',action.title);
+  }
   function select(item, focus = false) {
     $('backToResults').hidden = true;
-    cancelPending(); selected = item; record(item); query.value = ''; syncClear();
+    cancelPending(); selected = item; record(item); query.value = '';
     browsing = false; expanded = false; results = []; active = -1;
+    syncClear();
     showItem(); announce(item.name + ' selected.'); if (focus) query.focus();
   }
   let lastList;
@@ -241,19 +421,27 @@
   });
   function searchInput(forceList = false) {
     $('backToResults').hidden = true;
-    cancelPending(); syncClear(); browsing = false; expanded = false;
+    cancelPending(); browsing = false; syncClear(); expanded = false;
     const text = query.value.trim();
     if (!text) { results = []; showItem(); return; }
-    const hits = IndexSearch.search(text);
+    const hits = IndexSearch.search(text).filter(hit=>qualifies(hit.item));
+    const words=IndexSearch.normalize(text).split(' ');
+    for(const item of extraItems()){
+      const name=IndexSearch.normalize(item.name);
+      const byType=[item.type.toLowerCase(),item.type.toLowerCase()+'s'].includes(IndexSearch.normalize(text));
+      if(qualifies(item)&&(byType||words.every(w=>name.includes(w))))hits.push({item,rank:name===IndexSearch.normalize(text)?0:15});
+    }
+    hits.sort((a,b)=>a.rank-b.rank);
     results = hits.map(hit => hit.item);
     if (!forceList && hits.length && hits[0].rank <= 2) {
       selected = hits[0].item; showItem(); announce(selected.name + ', acquisition details shown.');
       pendingRecent = selected; commitTimer = setTimeout(() => { commitPending(); showShelf(); }, 320);
     } else showResults(results);
   }
-  function clearSearch() { commitPending(); query.value = ''; syncClear(); browsing = false; results = []; active = -1; showItem(); query.focus(); }
-  function browse() {
-    commitPending(); query.value = ''; syncClear(); browsing = true; query.focus(); showResults(MATERIALS);
+  function clearSearch() { commitPending(); query.value = ''; browsing = false; syncClear(); results = []; active = -1; showItem(); query.focus(); }
+  function browse(focus=true) {
+    commitPending(); query.value = ''; browsing = true; syncClear(); if(focus)query.focus();
+    showResults([...catalog,...extraItems()].filter(qualifies));
   }
   function copyText(item) {
     const rows = item.recycle.map(r => '• ' + r.name + (r.note ? ' (' + r.note + ')' : '') + (r.group === 'Qualifying variants' ? ' — qualifying variants' : ''));
@@ -262,11 +450,13 @@
     if (item.missionMinimum != null) places.unshift('Mission level ' + item.missionMinimum + '+');
     if (item.mapExamples?.length) places.push('Example maps with matching containers (original layouts)', ...useLines(item.mapExamples));
     const acquisition = [...rows, ...useLines(item.routes || []), ...(item.method ? [item.method] : []), ...(item.boxSources?.length ? ['Possible box drops', ...item.boxSources] : [])];
+    const ranks=viewingUses?[]:[...$('rankResults').querySelectorAll('li')].map(row=>[...row.querySelectorAll('strong,small')].map(n=>n.textContent).join(' · '));
     if (!acquisition.length && !places.length && !item.scavenge) acquisition.push('Acquisition source unverified.');
     return [item.name, ...(acquisition.length ? ['', sourceTitle(item), ...acquisition] : []),
       '', 'Likely scavenging locations', ...(places.length ? places : [item.scavenge ? 'Found by scavenging. The wiki names no specific building.' : 'No verified scavenging location for this item.']),
+      ...(ranks.length?['','Top reported places · '+$('rankScope').firstChild.textContent,...ranks]:[]),
       ...(item.uses?.length ? ['', 'Used for', ...useLines(item.uses)] : []),
-      '', referenceURL(item)].join('\n');
+      '', item.communityOnly?$('fieldLogItem').href:referenceURL(item)].join('\n');
   }
   async function copy() {
     const item = selected, text = copyText(item); let ok = false;
@@ -285,13 +475,18 @@
     $('copy').replaceChildren(icon('check'),el('span','','Copied')); announce('Item list copied.');
     clearTimeout(feedbackTimer); feedbackTimer = setTimeout(() => $('copy').replaceChildren(icon('copy'),el('span','','Copy list')), 1600);
   }
-  query.addEventListener('input', () => searchInput());
+  query.addEventListener('input', () => {if(query.value.trim())void loadNames();searchInput();});
   query.addEventListener('keydown', e => {
     if (e.isComposing) return;
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    const grid = !$('results').hidden && $('matches').classList.contains('grid');
+    if (grid && !query.value && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      e.preventDefault();
+      setActive(active + (e.key === 'ArrowRight' ? 1 : -1));
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       if ($('results').hidden) { if (query.value.trim()) searchInput(true); else browse(); return; }
-      setActive(active + (e.key === 'ArrowDown' ? 1 : -1));
+      const step = grid && !query.value ? getComputedStyle($('matches')).gridTemplateColumns.split(' ').length : 1;
+      setActive(active + (e.key === 'ArrowDown' ? step : -step));
     } else if (e.key === 'Enter') {
       if (!$('results').hidden && results[active]) { e.preventDefault(); pickResult(active); }
       else if ($('results').hidden && query.value.trim()) { e.preventDefault(); select(selected, true); }
@@ -299,6 +494,7 @@
   });
   document.addEventListener('keydown', e => {
     if (e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!$('tradePanel').hidden) return;
     if (e.key === '/' && document.activeElement !== query && !/TEXTAREA|INPUT/.test(document.activeElement?.tagName || '')) {
       e.preventDefault(); query.focus(); query.select();
     } else if (e.key === 'Escape' && (query.value || !$('results').hidden)) {
@@ -308,7 +504,7 @@
   $('matches').addEventListener('click', event => { const row = event.target.closest('[data-index]'); if (row) pickResult(Number(row.dataset.index)); });
   $('shelfItems').addEventListener('click', event => {
     const b = event.target.closest('[data-item]'); if (!b) return;
-    select(items.get(b.dataset.item));
+    select(items.get(b.dataset.item)||IndexSearch.reportedItem(b.dataset.item));
     Array.from($('shelfItems').children).find(chip => chip.dataset.item === selected.name)?.focus({preventScroll:true});
   });
   for (const b of document.querySelectorAll('[data-shelf]')) b.addEventListener('click', () => { shelf = b.dataset.shelf; showShelf(); });
@@ -321,20 +517,34 @@
   });
   $('clear').addEventListener('click', clearSearch); $('closeResults').addEventListener('click', clearSearch);
   $('suggest').addEventListener('click', () => { query.focus(); searchInput(true); });
-  $('browse').addEventListener('click', browse); $('copy').addEventListener('click', copy);
+  $('browse').addEventListener('click', ()=>{
+    if (query.value.trim()) {searchInput(true);query.focus();}
+    else if (browsing) $('lookupFilters').open = !$('lookupFilters').open;
+    else {void loadNames();browse();}
+  });
+  $('copy').addEventListener('click', copy);
   for(const [id,uses] of [['findView',false],['useView',true]]){
     $(id).addEventListener('click',()=>{viewingUses=uses;showItem();});
   }
   $('popout').addEventListener('click', () => {
     const url = new URL('finder.html', location.href); url.searchParams.set('window','1'); url.searchParams.set('item',selected.name);
+    if (browsing) url.searchParams.set('browse','1');
+    else if (!$('results').hidden && query.value) url.searchParams.set('q',query.value);
     if(viewingUses) url.searchParams.set('view','uses');
-    const child = window.open(url.toString(),'dzSalvageReference','popup=yes,width=440,height=650,resizable=yes,scrollbars=yes');
+    tradeView.setURL(url);
+    const child = window.open(url.toString(),'dzSalvageReference','popup=yes,width=492,height=730,resizable=yes,scrollbars=yes');
     if (child) child.focus(); else announce('Allow the reference window to open in your browser.');
   });
   window.addEventListener('storage', event => {
     if (event.key === null || event.key.startsWith(prefix)) { if (event.key) memory.delete(event.key.slice(prefix.length)); else memory.clear(); updateSave(); showShelf(); }
   });
   window.addEventListener('pagehide', commitPending);
-  $('browse').firstElementChild.textContent = 'Browse ' + MATERIALS.length + ' items'; showItem();
-  if (popup || params.has('window')) query.focus({preventScroll:true});
+  const tradeView=SalvageFairTrade.mount(params,tradeImage);
+  $('itemTrades').addEventListener('click',()=>tradeView.forItem(selected.name));
+  syncClear();filterLabel();
+  if(params.has('browse') || (!lastName && !params.has('item') && !params.has('q') && !params.has('view'))) browse(false);
+  else if(params.get('q')) {query.value=params.get('q').slice(0,100);searchInput(true);}
+  else showItem();
+  if(sourceMode==='community'||CommunityLoot.active(range))void loadNames();
+  if (popup || params.has('window')) ($('tradePanel').hidden ? query : $('tradeQuery')).focus({preventScroll:true});
 })();

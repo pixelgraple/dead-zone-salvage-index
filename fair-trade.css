@@ -1,0 +1,43 @@
+.trade-heading,.trade-card-head,.trade-meta{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.trade-heading{margin:1px 0 12px;flex-wrap:wrap}
+.trade-heading h2{margin:0}
+.trade-heading span,.trade-card time,#tradeCount,.trade-meta{font-size:11.5px;color:var(--muted)}
+.trade-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.trade-controls label{font-size:12px;font-weight:580;color:var(--muted)}
+.trade-controls select{display:block;width:100%;margin-top:4px;min-height:34px}
+.trade-controls option{background:#1a1b1e}
+#tradeCount{padding:2px 0 8px}
+#tradeRows{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.trade-card{padding:12px 14px;overflow-wrap:anywhere;min-width:0}
+.trade-card h3{font:600 23px/1.1 var(--display);color:var(--ink);overflow-wrap:anywhere}
+.trade-card time{white-space:nowrap}
+.trade-card-head{align-items:center}
+.trade-card-head h3{margin-right:auto}
+.trade-card-head img{width:42px;height:42px;object-fit:contain;flex:none;background:#101113;border:1px solid #494a4f}
+.trade-exchange{margin:12px 0;padding-left:10px;border-left:2px solid #86765b}
+.trade-exchange small{display:block;font-size:11.5px;color:#e2c49a}
+.trade-exchange strong{display:block;margin-top:3px;font-size:14px;font-weight:620}
+.trade-exchange.confirmed{border-color:#89bea5}
+.trade-exchange.confirmed small{color:#a6ddbf}
+.trade-meta{justify-content:flex-start;flex-wrap:wrap;gap:4px 12px;border-top:1px solid var(--line);padding-top:9px}
+.trade-meta span{margin-right:auto}
+.trade-meta a{color:var(--link);text-decoration:underline}
+.trade-meta a:hover{color:white}
+#tradeEmpty,.trade-import{margin:8px 0 12px;padding:12px 13px;font-size:13px}
+.trade-import{font-size:12px}
+.trade-import summary{font-weight:620}
+.trade-import p{margin:10px 0;color:var(--muted)}
+.trade-import p:empty{margin:0}
+#tradeQuery::-webkit-search-cancel-button{display:none}
+#tradeMore{padding:12px 0}
+@media(max-width:395px){
+  .trade-card-head{flex-wrap:wrap}
+  .trade-card-head h3{font-size:20px}
+  .trade-controls{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:768px){
+  .standalone #tradeRows{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .trade-card{display:flex;flex-direction:column}
+  .trade-meta{margin-top:auto}
+  .trade-card-head{flex-wrap:wrap}
+}

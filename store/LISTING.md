@@ -4,9 +4,9 @@
 
 Look up an item in The Last Stand: Dead Zone to see where to find it, what to recycle for it, and which recipes use it. Search for Cylinder to compare recycling sources, type “books” to browse titles, or save an item to find it again. The 2,269-card catalog works offline.
 
-Community finds lets you compare drops by building type and mission level. If 2 of 10 complete Police Station reports contain an item, its observed find rate there is 20%. You can see the sample size beside the percentage.
+Community finds lets you compare drops by map zone, building type and mission level. If 2 of 10 complete Police Station reports contain an item, its observed find rate there is 20%. You can see the sample size beside the percentage.
 
-Want to contribute? Open Recording and enable recording and sharing. On the Dead Zone game site the extension reads loot as you pick it up and shares the item names, quantities, building type, level and a mission receipt with legends-rpg.com. You can close the mission report right away. Live pickups remain searchable, and only complete reports count toward percentages. A completed report replaces that mission’s partial sightings. Your detailed item cards and personal mission journal stay in your browser.
+Want to contribute? Open Recording and enable recording and sharing. On the Dead Zone game site the extension reads loot as you pick it up and shares the item names, quantities, building type, level and a mission receipt with legends-rpg.com. You can close the mission report right away. Live pickups remain searchable, and only complete reports count toward percentages. A completed report replaces that mission’s partial sightings. Choose Share map zones to contribute the in-game district. Your detailed item cards and personal mission journal stay in your browser.
 
 An unofficial player-made companion. Historical event rewards and item availability may differ in Dead Zone Revive.
 

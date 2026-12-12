@@ -12,7 +12,7 @@ globalThis.SalvageReport ??= (() => {
   function summary(box) {
     const rows = lines(box);
     const loc = rows.findIndex(s => /^.+?\s[-–]\s.+/.test(s) && !/damage/i.test(s));
-    const where = loc >= 0 && /^(.+?)\s[-–]\s(.+)$/.exec(rows[loc]);
+    const where = loc >= 0 && /^(.+)\s[-–]\s(.+)$/.exec(rows[loc]);
     const lvl = where && /^LVL\s+(\d+)$/i.exec(rows[loc+1] || '');
     const count = rows.map(s => /^x\s*(\d+)\s+LOOT ITEMS?$/i.exec(s)).find(Boolean);
     if (!where || !lvl || !count || rows.some(s => /loot unknown until returned/i.test(s))) return null;

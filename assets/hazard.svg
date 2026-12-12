@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <path id="arc" d="M46 3a29.5 29.5 0 1 0 8 0v2.7a21.6 21.6 0 1 1-8 0Z"/>
+    <path id="slit" d="M48 54V37h4v17Z"/>
+    <mask id="glyph">
+      <circle cx="50" cy="54" r="25" stroke="white" fill="none" stroke-width="6"/>
+      <g stroke="black" stroke-width="4" fill="none">
+        <use href="#arc"/><use href="#arc" transform="rotate(120 50 54)"/><use href="#arc" transform="rotate(240 50 54)"/>
+      </g>
+      <g fill="white">
+        <use href="#arc"/><use href="#arc" transform="rotate(120 50 54)"/><use href="#arc" transform="rotate(240 50 54)"/>
+      </g>
+      <circle cx="50" cy="54" r="6.6"/>
+      <use href="#slit"/><use href="#slit" transform="rotate(120 50 54)"/><use href="#slit" transform="rotate(240 50 54)"/>
+    </mask>
+  </defs>
+  <path mask="url(#glyph)" fill="#f32b30" d="M0 0H100V100H0z"/>
+</svg>

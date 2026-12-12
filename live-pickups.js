@@ -47,7 +47,7 @@ globalThis.SalvagePickups ??= (() => {
     const text=stage.textContent;
     if(text.includes('TRAVEL TO ')&&!text.includes('INFECTED HORDE')){
       const rows=(stage.innerText||'').split('\n').map(s=>s.trim());
-      const title=rows.map(s=>/^TRAVEL TO (.+?) [-–] (.+)$/.exec(s)).find(Boolean);
+      const title=rows.map(s=>/^TRAVEL TO (.+) [-–] (.+)$/.exec(s)).find(Boolean);
       const level=rows.map(s=>/^LEVEL (\d+)$/i.exec(s)).find(Boolean);
       if(title&&level)plan={district:title[1],building:title[2],level:+level[1]};
     }
@@ -55,7 +55,7 @@ globalThis.SalvagePickups ??= (() => {
     const rows=textRows(stage);
     const h=rows.findIndex((r,i)=>r.value==='INFECTED HORDE'&&r.field.checkVisibility()&&/^LVL\s+\d+$/.test(rows[i+1]?.value||'')&&/^LVL\s+\d+$/.test(rows[i-2]?.value||''));
     if(h<4)return;
-    const place=/^(.+?) [-–] (.+)$/.exec(rows[h-1].value);
+    const place=/^(.+) [-–] (.+)$/.exec(rows[h-1].value);
     if(!place)return;
     const loc={district:place[1],building:place[2],level:Number(rows[h+1].value.split(/\s+/)[1])};
     if(plan&&key(plan.district)===key(loc.district)&&key(plan.building)===key(loc.building))loc.level=plan.level;

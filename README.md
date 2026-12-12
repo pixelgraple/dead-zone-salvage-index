@@ -1,10 +1,31 @@
 # Dead Zone · Salvage Index
 
-An offline item reference for The Last Stand: Dead Zone with 2,269 catalog cards. Version 1.7.0 adds live scavenging pickups to community searches.
+[Download Salvage Index 1.11.0](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.11.0/Dead-Zone-Salvage-Index-1.11.0.zip) · [Update an existing installation](#update-an-existing-installation) · [Open the web field guide](https://kluxai.org/deadzone/)
+
+Search 2,269 entries for The Last Stand: Dead Zone, compare community loot reports and check past trades. The catalog and its illustrations are available offline.
+
+![Salvage Index showing the illustrated item catalog](https://raw.githubusercontent.com/pixelgraple/dead-zone-salvage-index/v1.11.0/docs/popup.png)
+
+The new toolbar and pop-out match the KluxAI field guide. Use the grid and list buttons to switch layouts. Open a card, then choose **Field guide** to see that item on the website with your current level filters. The next time you open Salvage Index it remembers the last item you selected.
+
+The unpacked edition automatically records and shares loot on the game site. Map zones and individual item levels are optional. [Read the privacy policy](PRIVACY.md)
+
+## Fair Trade
+
+Open **Fair Trade** to search past Dead Zone Revive trades by item or exchange. **Past trades** on an item card opens that search for the selected item. Choose **Agreed or paid** to see exchanges supported by a public agreement or a participant’s payment report. **Original listing** shows the terms posted for a listing marked purchased. Each row links to its evidence in Discord and labels its date in UTC.
+
+The bundled trade history works offline. To bring in a newer desktop catalog, choose **Export for Salvage Index** in the BetterDiscord trade plugin, then **Fair Trade → Update from BetterDiscord → Import trade catalog**. Imports merge by trade ID and stay in that browser.
+
+
+## Search by level and compare reported places
+
+Open **Search filters**, choose **Mission level** or **Item level**, type a lower or upper bound (or both), and select **Apply**. Use **Browse matches** with **Weapon**, **Gear**, or **Community finds** to narrow the list. Equal bounds search one level. Reference item levels come from the original item definitions. Each item card lists up to five reported building and zone pairs, ranked by the fraction of complete missions that found the item. Each row shows the sample size.
+
+For item-level statistics, contributors can enable **Community → Share item levels**. Only future complete reports with conclusive item-level evidence count. Ordinary mission-level rates continue to include older complete reports.
 
 ## Record mission loot
 
-Open **Community finds** on an item card or search the [public loot index](https://legends-rpg.com/deadzone-salvage/). Anyone can search with the game closed. Choose a building or mission level to narrow the sample. A mission counts once if any recovered item name matches the search.
+Open **Community finds** on an item card or search the [public loot index](https://legends-rpg.com/deadzone-salvage/). Anyone can search with the game closed. Choose a map zone, building or mission level to narrow the sample. Zones are sorted by the percentage of complete missions with a match. Equal rates put the larger sample first. A mission counts once if any recovered item name matches the search.
 
 **You can close the mission report right away.** During a manual mission, Salvage Index saves each pickup under the building and mission level as soon as its name finishes appearing. Those items are searchable under **Observed during play**, even if you close the report before the scan finishes.
 
@@ -14,15 +35,15 @@ The extension also automatically reads completed mission reports on the game sit
 
 Hover, focus or tap a found item to inspect its card. Click to pin it and press Escape to dismiss. Search all or part of an item name and filter by mission level or building. The percentage counts complete recorded missions containing at least one match, divided by all complete recorded missions at that building and selected level. Quantities, resource stacks and storage-full messages are preserved. Partial reads are excluded. Reopening an identical untracked report counts once. Separate witnessed runs have separate IDs.
 
-The shared database receives item names, quantities, building, mission level and an opaque per-report receipt for deduplication. The public search returns counts and observed percentages. Detailed item cards, district, timestamps and personal mission history stay in **My mission reports**. **Export reports** saves a local JSON backup and **Import reports** merges a backup into the local field log. Imported files do not create community observations.
+The shared database receives item names, quantities, building, mission level and an opaque per-report receipt for deduplication. The public search returns counts and observed percentages. Choose **Community finds → Share map zones** to add the in-game district to new missions and previously contributed reports. Older reports with no known district still count toward building rates. Detailed item cards, timestamps and personal mission history stay in **My mission reports**. **Export reports** saves a local JSON backup and **Import reports** merges a backup into the local field log. Imported files do not create community observations.
 
 ## Download and extract
 
-The GitHub download below installs the unpacked edition. Store editions for Chrome, Brave and Edge are in preparation. Once published, the browser will install approved updates for its store copy automatically. It controls the update timing.
+The ZIP below installs the unpacked edition. Store editions for Chrome, Brave and Edge are in preparation. Once published, the browser will install approved updates for its store copy automatically. It controls the update timing.
 
 If you already use the ZIP, export any completed reports you want to keep from **Community → My mission reports → Export reports** before switching. Disable the unpacked copy, install the store copy, then use **Import reports**. Bookmarks, recent searches and pending pickups stay with the original installation. In the store edition, choose **Recording → Enable recording and sharing** to resume contributions. [Privacy policy](PRIVACY.md)
 
-1. Download the **Dead-Zone-Salvage-Index-1.7.0.zip** release asset for desktop Brave, Google Chrome, or Microsoft Edge. [Download the tested 1.7.0 ZIP](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.7.0/Dead-Zone-Salvage-Index-1.7.0.zip) · [Latest release](https://github.com/pixelgraple/dead-zone-salvage-index/releases/latest)
+1. Download the [1.11.0 extension ZIP](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.11.0/Dead-Zone-Salvage-Index-1.11.0.zip) for desktop Brave, Google Chrome or Microsoft Edge. [Latest release and notes](https://github.com/pixelgraple/dead-zone-salvage-index/releases/latest)
 2. Extract it to a folder you plan to keep, such as **Documents → Dead Zone Salvage Index**. On Windows, right-click the ZIP and choose **Extract All**. On macOS, double-click the ZIP in Finder.
 3. Open the extracted folder. The folder you’ll select in your browser contains `manifest.json`, `finder.html`, and `assets` together. Keep it in place after installation.
 
@@ -72,7 +93,7 @@ Click the Salvage Index toolbar icon and search **EXO Battery Unit**. Under **Wh
 
 Type an item name to see recycling sources and likely scavenging locations. Exact names open immediately. Arrow keys and Enter select a suggestion. Escape clears a search, and `/` focuses the search field. Brave can open the popup with **Alt+Shift+J** when that shortcut is available.
 
-In version 1.4.0, search **book** to browse 142 titles and tactics manuals. Each result gives an acquisition hint. Try **challenge books**, **tactics manuals**, or **book anatomy**. Open a title for its sources and use the back link to return to your place. Map examples identify matching containers in original layouts. A mission level appears when the item article documents its scavenging threshold. Some historical and revival-only items have unverified sources.
+Search **book** to browse 142 titles and tactics manuals. Each result gives an acquisition hint. Try **challenge books**, **tactics manuals**, or **book anatomy**. Open a title for its sources and use the back link to return to your place. Map examples identify matching containers in original layouts. A mission level appears when the item article documents its scavenging threshold. Some historical and revival-only items have unverified sources.
 
 Search **EXO Battery Unit** for its cache and crafting uses, or **Tactics Page - Defensive** for its book and manual connections.
 

@@ -78,5 +78,20 @@ const IndexSearch = (() => {
     const path = encodeURIComponent(page.replaceAll(' ', '_'));
     return 'https://thelaststand.fandom.com/wiki/' + path + (fragment ? '#' + encodeURIComponent(fragment.replaceAll(' ', '_')) : '');
   }
-  return {search, normalize, wikiURL};
+  const equipment=new Map(index.filter(e=>['Weapon','Gear','Clothing'].includes(e.item.type)).map(e=>[e.key,e.item]));
+  const modifiers=new Set((typeof ITEM_MODIFIERS==='undefined'?[]:ITEM_MODIFIERS).map(normalize));
+  function reportedItem(name){
+    // A variant inherits a category only when every leading word forms a documented modifier.
+    const words=normalize(name).split(' '),reachable=new Set([0]);
+    let base;
+    for(let start=0;start<words.length;start++){
+      if(!reachable.has(start))continue;
+      base=equipment.get(words.slice(start).join(' '));if(base)break;
+      for(let end=start+1;end<words.length;end++){
+        if(modifiers.has(words.slice(start,end).join(' ')))reachable.add(end);
+      }
+    }
+    return {name,type:base?.type||'Community item',baseName:base?.name,communityOnly:true,recycle:[],locations:[],uses:[]};
+  }
+  return {search, normalize, wikiURL,reportedItem};
 })();

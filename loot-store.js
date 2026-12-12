@@ -34,13 +34,68 @@ const LootJournal = (() => {
     const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(archive?id:namespace+'/'+id));
     return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
   }
+  async function sharingSetting(name){
+    const database=await db();
+    return new Promise((resolve,reject)=>{
+      const q=database.transaction('meta').objectStore('meta').get(name);
+      q.onsuccess=()=>resolve(q.result===true);q.onerror=()=>reject(q.error);
+    });
+  }
+  const districtSharing=()=>sharingSetting('shareDistricts');
+  const itemLevelSharing=()=>sharingSetting('shareItemLevels');
+  async function setItemLevelSharing(enabled){
+    const database=await db();
+    return new Promise((resolve,reject)=>{
+      const tx=database.transaction('meta','readwrite');
+      tx.objectStore('meta').put(enabled===true,'shareItemLevels');
+      tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error);
+    });
+  }
+  function cardLevel(i){
+    const label=i.extra?.map(s=>/^\s*(?:level|lvl\.?)\s+(\d{1,3})\s*$/i.exec(s)).find(Boolean);
+    const n=label && Number(label[1]);return n>=1 && n<=200?n:null;
+  }
+  function sharedItems(items,includeLevels){
+    const groups=new Map();
+    for(const i of items){
+      const itemLevel=includeLevels?cardLevel(i):null;
+      const id=JSON.stringify([i.name,itemLevel]);
+      if(!groups.has(id))groups.set(id,{name:i.name,quantity:0,...(itemLevel && {itemLevel})});
+      groups.get(id).quantity+=i.quantity;
+    }
+    return [...groups.values()];
+  }
+  function enqueue(tx,payload,district){
+    const setting=tx.objectStore('meta').get('shareDistricts');
+    setting.onsuccess=()=>tx.objectStore('outbox').put(setting.result===true?{...payload,district}:payload);
+  }
+  async function setDistrictSharing(enabled){
+    const database=await db();
+    return new Promise((resolve,reject)=>{
+      const tx=database.transaction(['meta','reports','outbox'],'readwrite');
+      tx.objectStore('meta').put(enabled===true,'shareDistricts');
+      if(enabled===true){
+        const out=tx.objectStore('outbox'),cursor=tx.objectStore('reports').openCursor();
+        cursor.onsuccess=()=>{
+          const c=cursor.result;if(!c)return;
+          const {publicReceipt:receipt,district}=c.value;
+          if(receipt&&district){
+            const old=out.get(receipt);
+            old.onsuccess=()=>out.put({...old.result,receipt,district});
+          }
+          c.continue();
+        };
+      }
+      tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(tx.error||Error('Could not save zone sharing.'));
+    });
+  }
   async function pickups(r){
     if(!r || !/^pickup-[a-f0-9-]{36}$/.test(r.id) || !text(r.district) || !text(r.building) || !whole(r.level,1,200) ||
       !Array.isArray(r.events)||!r.events.length||r.events.length>100||r.events.some(e=>!e||!/^\d{1,6}$/.test(e.slot)||
         !text(e.name,160)||!whole(e.quantity,1,100000)))throw Error('Invalid pickup.');
     const database=await db(), receipt=await receiptFor(database,r.id);
     return new Promise((resolve,reject)=>{
-      const tx=database.transaction(['drafts','reports','outbox'],'readwrite'),drafts=tx.objectStore('drafts');
+      const tx=database.transaction(['drafts','reports','outbox','meta'],'readwrite'),drafts=tx.objectStore('drafts');
       const closed=tx.objectStore('reports').get(r.id);
       closed.onsuccess=()=>{
         if(closed.result)return;
@@ -57,8 +112,8 @@ const LootJournal = (() => {
           draft.revision++;drafts.put(draft);
           const totals=new Map();
           for(const {name,quantity} of Object.values(draft.slots))totals.set(name,(totals.get(name)||0)+quantity);
-          tx.objectStore('outbox').put({receipt,building:r.building,level:r.level,revision:draft.revision,
-            items:[...totals].map(([name,quantity])=>({name,quantity}))});
+          enqueue(tx,{receipt,building:r.building,level:r.level,revision:draft.revision,
+            items:[...totals].map(([name,quantity])=>({name,quantity}))},r.district);
         };
       };
       tx.oncomplete=()=>resolve(true);tx.onerror=tx.onabort=()=>reject(tx.error||Error('Could not store pickups.'));
@@ -74,15 +129,18 @@ const LootJournal = (() => {
     // need a per-profile namespace so unrelated players' returns stay distinct.
     const richArchive=!r.tracked && new Set(r.items.map(i=>i.name)).size>=12 && r.items.filter(i=>i.body.includes('DMG PER SECOND')).length>=2;
     const receipt=await receiptFor(database,richArchive?archiveKey(r):(r.tracked?r.id:fingerprint),richArchive);
-    const totals=new Map();for(const i of r.items)totals.set(i.name,(totals.get(i.name)||0)+i.quantity);
-    const payload={receipt,building:r.building,level:r.level,items:[...totals].map(([name,quantity])=>({name,quantity}))};
     return new Promise((resolve,reject)=>{
-      const tx=database.transaction(['reports','outbox','drafts'],'readwrite'),store=tx.objectStore('reports');
+      const tx=database.transaction(['reports','outbox','drafts','meta'],'readwrite'),store=tx.objectStore('reports');
       if(contribute&&r.tracked)tx.objectStore('drafts').delete(r.id);
       let added=false;
       function publish(old){
         if(!contribute || old?.publicReceipt)return old?.publicReceipt;
-        tx.objectStore('outbox').put(payload);return receipt;
+        const setting=tx.objectStore('meta').get('shareItemLevels');
+        setting.onsuccess=()=>{
+          const levels=setting.result===true;
+          enqueue(tx,{receipt,building:r.building,level:r.level,items:sharedItems(r.items,levels),...(levels && {itemLevels:true})},r.district);
+        };
+        return receipt;
       }
       function keep(old){if(contribute&&!old.publicReceipt)store.put({...old,publicReceipt:publish(old)});}
       const byId=store.get(r.id);
@@ -105,16 +163,16 @@ const LootJournal = (() => {
   async function all(){const database=await db();return new Promise((resolve,reject)=>{
     const q=database.transaction('reports').objectStore('reports').getAll();q.onsuccess=()=>resolve(q.result.sort((a,b)=>b.ended-a.ended));q.onerror=()=>reject(q.error);
   });}
-  function rates(reports,term){
+  function rates(reports,term,field='building'){
     const groups=new Map();
-    for(const r of reports){const building=key(r.building);let g=groups.get(building);
-      if(!g){g={building:r.building,hits:0,runs:0,units:0};groups.set(building,g);}
+    for(const r of reports){if(!r[field])continue;const place=key(r[field]);let g=groups.get(place);
+      if(!g){g={[field]:r[field],hits:0,runs:0,units:0};groups.set(place,g);}
       g.runs++;
       const found=r.items.filter(i=>matches(i,term));if(found.length)g.hits++;
       g.units+=found.reduce((sum,i)=>sum+i.quantity,0);
     }
-    return [...groups.values()].sort((a,b)=>b.hits/b.runs-a.hits/a.runs||b.runs-a.runs||a.building.localeCompare(b.building));
+    return [...groups.values()].sort((a,b)=>b.hits/b.runs-a.hits/a.runs||b.runs-a.runs||a[field].localeCompare(b[field]));
   }
   function matches(i,term){return key(i.name).includes(key(term));}
-  return {format,validate,resource,full,save,pickups,all,rates,matches,db,archiveKey};
+  return {format,validate,resource,full,save,pickups,all,rates,matches,db,archiveKey,districtSharing,setDistrictSharing,itemLevelSharing,setItemLevelSharing,cardLevel};
 })();

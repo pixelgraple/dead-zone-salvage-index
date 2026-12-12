@@ -3,33 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="dark">
   <title>Salvage Index · Dead Zone</title>
   <link rel="icon" href="assets/icon-32.png">
+  <link rel="stylesheet" href="range.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="fair-trade.css">
   <script defer src="catalog.js"></script>
+  <script defer src="catalog-levels.js"></script>
+  <script defer src="assets/item-art.js"></script>
   <script defer src="search.js"></script>
   <script defer src="community.js"></script>
+  <script defer src="fair-trade-data.js"></script>
+  <script defer src="fair-trade.js"></script>
   <script defer src="finder.js"></script>
   <script defer src="updates-panel.js"></script>
 </head>
-<body>
+<body class="finder">
   <div class="app">
+    <nav class="sections" aria-label="Index navigation">
+      <img class="mark" src="assets/hazard.svg" width="26" height="26" alt="Dead Zone">
+      <div class="index-tabs" role="tablist" aria-label="Salvage Index sections">
+        <button type="button" role="tab" id="lookupTab" aria-controls="lookupPanel" aria-selected="true"><i class="icon i-salvage" aria-hidden="true"></i>Item catalog</button>
+        <button type="button" role="tab" id="tradeTab" aria-controls="tradePanel" aria-selected="false" tabindex="-1"><svg class="ui" aria-hidden="true"><use href="assets/controls.svg#exchange"/></svg>Fair Trade</button>
+      </div>
+      <a target="_blank" href="field-log.html" rel="noopener" title="Open community finds in a new tab"><svg class="ui" aria-hidden="true"><use href="assets/controls.svg#people"/></svg>Community<i class="icon i-external" aria-hidden="true"></i></a>
+    </nav>
     <header class="mast">
-      <img class="brand" src="assets/icon-128.png" width="47" height="47" alt="">
-      <div class="mast-type"><span class="game">Dead Zone</span><h1>Salvage Index</h1></div>
+      <div class="mast-type">
+        <span class="game">The Last Stand <b>//</b> Dead Zone</span>
+        <h1>Salvage <em>Index</em></h1>
+      </div>
       <button class="icon-button popout" id="popout" type="button" title="Open in a separate window" aria-label="Open in a separate window"><i class="icon i-popout"></i></button>
     </header>
-    <main id="main">
+    <main id="main"><section id="lookupPanel" role="tabpanel" aria-labelledby="lookupTab">
       <div class="search-box" role="search" aria-label="Item lookup">
         <i class="icon i-search"></i>
         <input type="text" id="query" role="combobox" aria-label="Search items" aria-autocomplete="list" aria-controls="matches" aria-expanded="false" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="Search items, books, or holidays…">
         <kbd id="slash" aria-hidden="true">/</kbd>
         <button id="suggest" type="button" class="icon-button" aria-label="Show matching items" aria-controls="matches" title="Show matching items" hidden><i class="icon i-chev"></i></button>
         <button id="clear" type="button" class="icon-button" aria-label="Clear search" title="Clear search" hidden><i class="icon i-close"></i></button>
+        <button id="browse" type="button"><span>Browse</span><svg class="ui" aria-hidden="true"><use href="assets/controls.svg#grid"/></svg></button>
       </div>
+      <details class="lookup-filters" id="lookupFilters"><summary><svg class="ui" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7h20M2 17h20"/><circle cx="9" cy="7" r="2.4" fill="currentColor"/><circle cx="16" cy="17" r="2.4" fill="currentColor"/></svg>Search filters <span id="filterSummary">All levels</span></summary>
+        <div id="rangeControls"></div>
+        <div class="catalog-choices"><label>Source<select id="lookupSource"><option value="all">Catalog &amp; community</option><option value="community">Community finds</option></select></label>
+          <label>Category<select id="lookupType"><option value="">All item types</option><option>Weapon</option><option>Gear</option><option>Clothing</option><option>Component</option><option>Book</option></select></label>
+          <button type="button" id="browseFiltered">Browse matches</button></div>
+        <p id="filterState" role="status"></p>
+      </details>
       <section id="results" class="results" aria-label="Search results" hidden>
-        <div class="result-header"><h2 id="resultsTitle">Matches</h2><span id="matchCount"></span></div>
+        <div class="result-header">
+          <h2 id="resultsTitle">Matches</h2><span id="matchCount"></span>
+          <div class="layouts" role="group" aria-label="Catalog layout">
+            <button type="button" data-layout="grid" title="Grid view" aria-label="Grid view" aria-pressed="true"><svg class="ui" aria-hidden="true"><use href="assets/controls.svg#grid"/></svg></button>
+            <button type="button" data-layout="list" title="List view" aria-label="List view" aria-pressed="false"><svg class="ui" aria-hidden="true"><use href="assets/controls.svg#list"/></svg></button>
+          </div>
+        </div>
         <div id="matches" role="listbox" aria-label="Matching items"></div>
         <div id="noResult" class="empty-search" hidden><p id="emptyMessage"></p><a id="wikiSearch" target="_blank" rel="noopener noreferrer">Search the game wiki <i class="icon i-external"></i></a></div>
         <button id="closeResults" class="text-button" type="button">Back to item</button>
@@ -46,21 +76,53 @@
         </section>
         <article class="item-card" aria-labelledby="itemName">
           <header class="item-head">
-            <div class="plate"><img id="itemArt" width="58" height="58" alt=""></div>
+            <a class="plate" target="_blank" rel="noopener noreferrer"><img id="itemArt" width="58" height="58" alt=""></a>
             <div class="item-title"><span class="item-type" id="itemType"></span><h2 id="itemName"></h2></div>
             <button id="save" type="button" class="icon-button save" aria-pressed="false" aria-label="Save item"><i class="icon i-bookmark"></i></button>
           </header>
           <div class="item-views" role="group" aria-label="Item information">
             <button id="findView" type="button" aria-pressed="true">Where to find it</button>
             <button id="useView" type="button" aria-pressed="false">Used for</button>
+            <button id="itemTrades" type="button">Past trades <i class="icon i-arrow" aria-hidden="true"></i></button>
           </div>
           <div class="facts" id="facts"></div>
+          <section id="rankSection" class="rank-section" aria-labelledby="rankTitle">
+            <h3 id="rankTitle"><i class="icon i-pin"></i> Top reported places</h3>
+            <div class="rank-scope"><span id="rankScope"></span><button type="button" id="editLevels">Change levels</button></div>
+            <div id="rankResults" aria-live="polite"></div>
+          </section>
 
           <div class="card-foot"><a id="article" class="quiet-link" target="_blank" rel="noopener noreferrer"><i class="icon i-book"></i> <span id="articleLabel">Wiki entry</span> <i class="icon i-external"></i></a><a id="fieldLogItem" class="quiet-link" href="field-log.html" target="_blank" rel="noopener">Community finds ↗</a><button id="copy" class="quiet-link" type="button"><i class="icon i-copy"></i><span>Copy list</span></button></div>
         </article>
       </div>
-    </main>
-    <footer class="app-foot"><button id="browse" type="button" class="footer-link"><span>Browse index</span><i class="icon i-arrow"></i></button><a class="footer-link" href="field-log.html" target="_blank" rel="noopener">Community</a><button id="updatesToggle" type="button" class="footer-link" aria-expanded="false" aria-controls="updatePanel" hidden>Updates</button><a href="credits.html" target="_blank" rel="noopener" class="footer-link credits-link">Sources</a></footer>
+    </section>
+    <section id="tradePanel" role="tabpanel" aria-labelledby="tradeTab" hidden>
+      <div class="trade-heading"><h2>Trade history</h2><span id="tradeAsOf"></span></div>
+      <div class="search-box" role="search" aria-label="Trade history"><i class="icon i-search"></i>
+        <input id="tradeQuery" type="search" aria-label="Search past trades" maxlength="160" placeholder="Search an item or exchange…" autocomplete="off" spellcheck="false">
+        <button type="button" id="tradeClear" class="icon-button" aria-label="Clear trade search" hidden><i class="icon i-close"></i></button>
+      </div>
+      <div class="trade-controls"><label>Price evidence<select id="tradeEvidence">
+        <option value="all">All trades</option><option value="confirmed">Agreed or paid</option><option value="listed">Listed terms only</option><option value="unknown">Price undisclosed</option>
+      </select></label><label>Sort by<select id="tradeSort">
+        <option value="evidence">Confirmed price first</option><option value="newest">Newest first</option><option value="name">Item A–Z</option>
+      </select></label></div>
+      <p id="tradeCount" role="status" aria-live="polite"></p>
+      <ul id="tradeRows" aria-label="Past trades"></ul>
+      <p id="tradeEmpty" hidden>No trades match this search. <button type="button" class="text-button" id="tradeReset">Show all trades</button></p>
+      <button type="button" class="text-button" id="tradeMore" hidden>Show more trades</button>
+      <details class="trade-import"><summary>Update from BetterDiscord</summary>
+        <p>In Trade catalog, choose <strong>Export for Salvage Index</strong>. Import that file here to update this browser’s history.</p>
+        <button type="button" class="record-button" id="tradeImport">Import trade catalog</button>
+        <input type="file" id="tradeFile" accept=".json,application/json" hidden>
+        <p id="tradeNotice" role="status"></p>
+      </details>
+    </section></main>
+    <footer class="app-foot">
+      <a class="footer-link guide-link" href="https://kluxai.org/deadzone/" target="_blank" rel="noopener noreferrer"><img src="assets/hazard.svg" width="21" height="21" alt="">Field guide<i class="icon i-external" aria-hidden="true"></i></a>
+      <a href="credits.html" target="_blank" rel="noopener" class="footer-link credits-link">Sources</a>
+      <button id="updatesToggle" type="button" class="footer-link" aria-expanded="false" aria-controls="updatePanel" hidden>Updates</button>
+    </footer>
     <section id="updatePanel" class="update-panel" aria-label="Extension updates" hidden>
       <div class="update-head"><h2>Extension updates</h2><span id="installedVersion"></span></div>
       <p id="updateMessage" role="status" aria-live="polite"></p>

@@ -35,7 +35,7 @@ function stableRelease(data) {
 async function setBadge(state) {
   const available = state.release && compareVersions(state.release.version, installed) > 0;
   await chrome.action.setBadgeText({text: available ? 'NEW' : ''});
-  if (available) await chrome.action.setBadgeBackgroundColor({color: '#386444'});
+  if (available) await chrome.action.setBadgeBackgroundColor({color: '#ce1c22'});
   await chrome.action.setTitle({title: available ? 'Salvage Index ' + state.release.version + ' is available' : 'Open Dead Zone Salvage Index'});
 }
 

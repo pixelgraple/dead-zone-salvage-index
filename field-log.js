@@ -3,6 +3,9 @@
   const node=(tag,cls='',text='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e;};
   const title=s=>s===s.toUpperCase()?s.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()):s;
   let reports=[],active,pinned=false,hoverTimer;
+  let localRange={kind:'mission',min:'',max:''};
+  const rangeUI=CommunityLoot.makeRangeForm(localRange,r=>{localRange=r;render();});
+  $('local-levels').append(rangeUI.form);
   function hide(){clearTimeout(hoverTimer);active?.removeAttribute('aria-describedby');active=null;pinned=false;tip.hidden=true;}
   function later(){clearTimeout(hoverTimer);if(!pinned)hoverTimer=setTimeout(hide,160);}
   function place(){
@@ -30,7 +33,7 @@
         const row=node('div');row.append(node('dt','',line),node('dd','',v));stats.append(row);j++;
       }else{flush();detail.append(node('p','tip-note'+(/STORAGE FULL/i.test(line)?' full':''),line));}
     }flush();
-    tip.replaceChildren(h,header,body,detail,node('div','tip-origin',title(r.building)+' · Level '+r.level+' · '+i.quantity+' found'));
+    tip.replaceChildren(h,header,body,detail,node('div','tip-origin',title(r.district)+' · '+title(r.building)+' · Level '+r.level+' · '+i.quantity+' found'));
     tip.hidden=false;place();
   }
   function tile(i,r){
@@ -40,14 +43,28 @@
     b.onclick=()=>{if(pinned&&active===b){hide();return;}hide();show(b,i,r);pinned=true;};return b;
   }
   function render(){
-    hide();const t=$('term').value.trim(),b=$('building').value,l=$('level').value;
-    const filtered=reports.filter(r=>(!b||r.building===b)&&(!l||r.level===+l)), odds=$('odds');odds.replaceChildren();
-    if(t&&filtered.length){odds.append(node('h2','','Observed find rate'),node('p','sub','Share of recorded missions with a matching item. Each mission counts once.'));
-      for(const s of LootJournal.rates(filtered,t)){
-        const row=node('div','rate');row.append(node('span','',title(s.building)),node('strong','',(100*s.hits/s.runs).toLocaleString(undefined,{maximumFractionDigits:1})+'%'),node('small','',s.hits+' / '+s.runs+' runs · '+s.units+' units'));odds.append(row);
+    hide();const t=$('term').value.trim(),b=$('building').value,z=$('district').value;
+    const bounded=CommunityLoot.active(localRange),itemRange=bounded&&localRange.kind==='item';
+    const within=n=>n!=null&&n>=Number(localRange.min||1)&&n<=Number(localRange.max||200);
+    let filtered=reports.filter(r=>(!z||r.district===z)&&(!b||r.building===b)&&(!bounded||itemRange||within(r.level)));
+    if(itemRange){
+      filtered=filtered.flatMap(r=>{
+        const items=r.items.filter(i=>within(LootJournal.cardLevel(i)));
+        const hasHit=items.some(i=>LootJournal.matches(i,t));
+        const unknown=r.items.some(i=>LootJournal.matches(i,t)&&LootJournal.cardLevel(i)==null);
+        return !hasHit&&unknown?[]:[{...r,items}];
+      });
+    }
+    const odds=$('odds');odds.replaceChildren();
+    if(t&&filtered.length){
+      for(const field of ['district','building']){
+        odds.append(node('h2','',field==='district'?'Find rate by zone':'Find rate by building'));
+        for(const s of LootJournal.rates(filtered,t,field)){
+          const row=node('div','rate');row.append(node('span','',title(s[field])),node('strong','',CommunityLoot.percent(s)),node('small','',s.hits+' / '+s.runs+' runs · '+s.units+' units'));odds.append(row);
+        }
       }
     }
-    const found=filtered.filter(r=>!t||r.items.some(i=>LootJournal.matches(i,t)));$('total').textContent=found.length+' of '+reports.length;
+    const found=filtered.filter(r=>(!t&&!itemRange)||r.items.some(i=>LootJournal.matches(i,t)));$('total').textContent=found.length+' of '+reports.length;
     const list=$('runs');list.replaceChildren();
     if(!found.length){list.append(node('p','empty-log',reports.length?'No recorded missions match these filters.':'Your first completed mission report will appear here.'));return;}
     for(const [index,r] of found.entries()){
@@ -66,18 +83,34 @@
     }
   }
   async function reload(){reports=await LootJournal.all();
-    for(const [id,base] of [['building','All buildings'],['level','All levels']]){
-      const sel=$(id),old=sel.value;sel.replaceChildren(new Option(base,''));const vals=[...new Set(reports.map(r=>r[id]))].sort((a,b)=>id==='level'?a-b:a.localeCompare(b));
+    for(const [id,base] of [['district','All zones'],['building','All buildings']]){
+      const sel=$(id),old=sel.value;sel.replaceChildren(new Option(base,''));const vals=[...new Set(reports.map(r=>r[id]))].sort((a,b)=>a.localeCompare(b));
       for(const v of vals)sel.add(new Option(title(String(v)),String(v)));sel.value=vals.map(String).includes(old)?old:'';
     }$('export').disabled=!reports.length;render();
   }
-  for(const id of ['term','building','level'])$(id).addEventListener('input',render);
+  for(const id of ['term','district','building'])$(id).addEventListener('input',render);
   $('term').value=new URLSearchParams(location.search).get('item')||'';
   tip.onpointerenter=()=>clearTimeout(hoverTimer);tip.onpointerleave=later;
   document.addEventListener('pointerdown',e=>{if(!tip.contains(e.target)&&!e.target.closest('.slot'))hide();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
   addEventListener('resize',place);document.addEventListener('scroll',place,true);
   const note=s=>{$('notice').textContent=s;};
+  const share=$('share-districts');
+  const levels=$('share-item-levels');
+  LootJournal.itemLevelSharing().then(enabled=>{levels.checked=enabled;levels.disabled=false;}).catch(e=>note(e.message));
+  levels.onchange=async()=>{
+    levels.disabled=true;
+    try{await LootJournal.setItemLevelSharing(levels.checked);}
+    catch(e){levels.checked=!levels.checked;note(e.message);}
+    finally{levels.disabled=false;}
+  };
+  LootJournal.districtSharing().then(enabled=>{share.checked=enabled;share.disabled=false;}).catch(e=>note(e.message));
+  share.onchange=async()=>{
+    share.disabled=true;
+    try{await LootJournal.setDistrictSharing(share.checked);await chrome.runtime.sendMessage({type:'district-sharing-changed'}).catch(()=>{});}
+    catch(e){share.checked=!share.checked;note(e.message);}
+    finally{share.disabled=false;}
+  };
   $('import').onclick=()=>$('file').click();$('file').onchange=async e=>{try{
     const f=e.target.files[0];if(!f)return;if(f.size>64*1024*1024)throw Error('Choose a file smaller than 64 MB.');
     const data=JSON.parse(await f.text());if(data.format!==LootJournal.format||!Array.isArray(data.reports))throw Error('Choose a Salvage Index field log.');

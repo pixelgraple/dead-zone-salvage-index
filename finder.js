@@ -123,8 +123,29 @@
   }
   const picture = {Cylinder:'cylinder', Wire:'wire', 'Copper Wire':'copper-wire', Insulation:'insulation', Grip:'grip', Cloth:'cloth','Heavy Fabric':'cloth'};
   function artFor(item) { return picture[item.name] || (item.type === 'Research' ? 'research' : item.type === 'Component' ? 'component' : 'junk'); }
+  let communityTimer;
+  const communityCache=new Map();
+  function communityHint(name){
+    const a=$('fieldLogItem');
+    a.href='field-log.html?exact=1&item='+encodeURIComponent(name);
+    a.textContent='Community finds ↗';
+    a.title='Search shared reports for '+name;
+    clearTimeout(communityTimer);
+    if(!globalThis.chrome?.runtime?.id)return;
+    communityTimer=setTimeout(async()=>{
+      try{
+        let hit=communityCache.get(name);
+        if(!hit||Date.now()-hit.at>60000){
+          const results=await CommunityLoot.search(name,'','',undefined,true);
+          hit={at:Date.now(),best:results.locations.find(r=>r.hits>0)};communityCache.set(name,hit);
+        }
+        if(selected.name===name && hit.best){const r=hit.best;a.textContent=r.building+' · '+r.hits+'/'+r.runs+' ↗';a.title=CommunityLoot.percent(r)+' of '+r.runs+' recorded missions found '+name+'. Open community results.';}
+      }catch{/* The local item catalog remains available offline. */}
+    },300);
+  }
   function showItem() {
     const item = selected;
+    communityHint(item.name);
     $('detailView').hidden = false; $('results').hidden = true;
     $('suggest').hidden = !query.value.trim() || results.length < 2;
     query.setAttribute('aria-expanded', 'false'); query.removeAttribute('aria-activedescendant');

@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="catalog.js"></script>
   <script defer src="search.js"></script>
+  <script defer src="community.js"></script>
   <script defer src="finder.js"></script>
   <script defer src="updates-panel.js"></script>
 </head>
@@ -54,11 +55,12 @@
             <button id="useView" type="button" aria-pressed="false">Used for</button>
           </div>
           <div class="facts" id="facts"></div>
-          <div class="card-foot"><a id="article" class="quiet-link" target="_blank" rel="noopener noreferrer"><i class="icon i-book"></i> <span id="articleLabel">Wiki entry</span> <i class="icon i-external"></i></a><button id="copy" class="quiet-link" type="button"><i class="icon i-copy"></i><span>Copy list</span></button></div>
+
+          <div class="card-foot"><a id="article" class="quiet-link" target="_blank" rel="noopener noreferrer"><i class="icon i-book"></i> <span id="articleLabel">Wiki entry</span> <i class="icon i-external"></i></a><a id="fieldLogItem" class="quiet-link" href="field-log.html" target="_blank" rel="noopener">Community finds ↗</a><button id="copy" class="quiet-link" type="button"><i class="icon i-copy"></i><span>Copy list</span></button></div>
         </article>
       </div>
     </main>
-    <footer class="app-foot"><button id="browse" type="button" class="footer-link"><span>Browse index</span><i class="icon i-arrow"></i></button><button id="updatesToggle" type="button" class="footer-link" aria-expanded="false" aria-controls="updatePanel" hidden>Updates</button><a href="credits.html" target="_blank" rel="noopener" class="footer-link credits-link">Sources</a></footer>
+    <footer class="app-foot"><button id="browse" type="button" class="footer-link"><span>Browse index</span><i class="icon i-arrow"></i></button><a class="footer-link" href="field-log.html" target="_blank" rel="noopener">Community</a><button id="updatesToggle" type="button" class="footer-link" aria-expanded="false" aria-controls="updatePanel" hidden>Updates</button><a href="credits.html" target="_blank" rel="noopener" class="footer-link credits-link">Sources</a></footer>
     <section id="updatePanel" class="update-panel" aria-label="Extension updates" hidden>
       <div class="update-head"><h2>Extension updates</h2><span id="installedVersion"></span></div>
       <p id="updateMessage" role="status" aria-live="polite"></p>

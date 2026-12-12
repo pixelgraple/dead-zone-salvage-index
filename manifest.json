@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Dead Zone · Salvage Index",
-  "version": "1.4.1",
-  "description": "Find Dead Zone items, books, loot locations, mission levels and crafting recipes offline. Save favorites or open a reference window.",
+  "version": "1.7.0",
+  "description": "Find items and recipes. Share pickups by building as you scavenge, with find rates based on complete mission reports.",
   "icons": {"16": "assets/icon-16.png", "32": "assets/icon-32.png", "48": "assets/icon-48.png", "128": "assets/icon-128.png"},
   "action": {
     "default_title": "Open Dead Zone Salvage Index",
@@ -12,7 +12,9 @@
   "commands": {
     "_execute_action": {"suggested_key": {"default": "Alt+Shift+J"}}
   },
-  "permissions": ["alarms", "storage"],
+  "permissions": ["alarms", "storage", "scripting"],
+  "host_permissions": ["https://game.deadzonegame.net/*"],
+  "content_scripts": [{"matches":["https://game.deadzonegame.net/*"],"js":["loot-reader.js","live-pickups.js","loot-collector.js"],"run_at":"document_idle"}],
   "background": {"service_worker": "updates-worker.js"},
-  "content_security_policy": {"extension_pages": "script-src 'self'; object-src 'none'; connect-src https://api.github.com/repos/pixelgraple/dead-zone-salvage-index/releases/latest; base-uri 'none'"}
+  "content_security_policy": {"extension_pages": "script-src 'self'; object-src 'none'; connect-src https://api.github.com/repos/pixelgraple/dead-zone-salvage-index/releases/latest https://legends-rpg.com/deadzone-salvage/api.php; base-uri 'none'"}
 }

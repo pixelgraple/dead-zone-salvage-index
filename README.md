@@ -1,10 +1,24 @@
 # Dead Zone · Salvage Index
 
-An offline item reference for The Last Stand: Dead Zone. Version 1.4.0 contains 2,269 cards, including 142 named books and tactics manuals. Look up scavenging locations, documented mission levels, recycling sources and crafting recipes. The catalog includes all 225 entries in the component directory.
+An offline item reference for The Last Stand: Dead Zone with 2,269 catalog cards. Version 1.7.0 adds live scavenging pickups to community searches.
+
+## Record mission loot
+
+Open **Community finds** on an item card or search the [public loot index](https://legends-rpg.com/deadzone-salvage/). Anyone can search with the game closed. Choose a building or mission level to narrow the sample. A mission counts once if any recovered item name matches the search.
+
+**You can close the mission report right away.** During a manual mission, Salvage Index saves each pickup under the building and mission level as soon as its name finishes appearing. Those items are searchable under **Observed during play**, even if you close the report before the scan finishes.
+
+**Only complete reports count toward find percentages.** If 2 of 10 complete Store reports contain Wire, the find rate is 20%. Spotting Wire on another run makes it searchable immediately and leaves the rate at 20%. If the scan later confirms Wire on that run, the rate becomes 3 of 11. The final quantities replace the live ones for that mission, so the same Wire is counted once.
+
+The extension also automatically reads completed mission reports on the game site. With **Mission Helper 1.5.1** running, the helper opens the report for its free returns, waits for collection and closes it. On manual runs, open the completed **Mission report** when the loot is available. Version 1.6.1 captures the grid in one pass after the first item card is ready. If a card needs extra time, the reader waits for the game to identify it. Once the grid is captured, saving and sharing can finish after you close the report.
+
+Hover, focus or tap a found item to inspect its card. Click to pin it and press Escape to dismiss. Search all or part of an item name and filter by mission level or building. The percentage counts complete recorded missions containing at least one match, divided by all complete recorded missions at that building and selected level. Quantities, resource stacks and storage-full messages are preserved. Partial reads are excluded. Reopening an identical untracked report counts once. Separate witnessed runs have separate IDs.
+
+The shared database receives item names, quantities, building, mission level and an opaque per-report receipt for deduplication. The public search returns counts and observed percentages. Detailed item cards, district, timestamps and personal mission history stay in **My mission reports**. **Export reports** saves a local JSON backup and **Import reports** merges a backup into the local field log. Imported files do not create community observations.
 
 ## Download and extract
 
-1. [Download Dead-Zone-Salvage-Index-1.4.0.zip](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.4.0/Dead-Zone-Salvage-Index-1.4.0.zip). This ZIP works with the desktop versions of Brave, Google Chrome, and Microsoft Edge.
+1. Download the **Dead-Zone-Salvage-Index-1.7.0.zip** release asset for desktop Brave, Google Chrome, or Microsoft Edge. [Download the tested 1.7.0 ZIP](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.7.0/Dead-Zone-Salvage-Index-1.7.0.zip) · [Latest release](https://github.com/pixelgraple/dead-zone-salvage-index/releases/latest)
 2. Extract it to a folder you plan to keep, such as **Documents → Dead Zone Salvage Index**. On Windows, right-click the ZIP and choose **Extract All**. On macOS, double-click the ZIP in Finder.
 3. Open the extracted folder. The folder you’ll select in your browser contains `manifest.json`, `finder.html`, and `assets` together. Keep it in place after installation.
 
@@ -36,14 +50,12 @@ Click the Salvage Index toolbar icon and search **EXO Battery Unit**. Under **Wh
 2. Extract the updated ZIP. Copy its contents into the original extension folder and choose **Replace** when prompted. The new `manifest.json` belongs directly inside that folder.
 3. On the extensions page, click **Reload** on the Salvage Index card, then reopen its toolbar popup. The extension card shows the version you installed. Updating in the same folder and profile preserves your saved items and recent lookups.
 
-### Hourly update checks in the 1.4.1 preview
+### Hourly update checks
 
-[Download the 1.4.1 preview ZIP](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.4.1/Dead-Zone-Salvage-Index-1.4.1.zip). Follow the same install or update steps above. Version 1.4.0 is the stable book-search release. Install the preview once to get the updater.
-
-- Open **Updates → Check now** in the popup for an immediate check. The extension also checks GitHub’s Latest stable release about once an hour while the browser runs. A **NEW** toolbar badge appears when a newer stable version is available. A sleeping computer checks again after waking.
-- Keep **Developer mode** on. Choose **Download ZIP**, extract the files into the original extension folder, then select **Updates → Install a downloaded update → Reload installed files**. You can also use **Reload** on the browser’s extensions page.
-- For an unpacked installation, the browser loads extension code from the folder you selected. Replacing those files is a manual step. Browser-managed updates can activate automatically when a supported distribution channel supplies them. [Chrome extension distribution](https://developer.chrome.com/docs/extensions/how-to/distribute/host-on-linux)
-- Item searches work offline. Update checks request only public release metadata from GitHub. Search terms, bookmarks and recent items stay on your device.
+- Salvage Index checks GitHub for the latest stable release automatically every **60 minutes** while the browser is running. The popup can stay closed. After the computer wakes from sleep, the browser can run a missed check. You can also open **Updates → Check now**.
+- A **NEW** toolbar badge appears when an update is available. For the GitHub ZIP installation, choose **Download ZIP**, extract it over the original extension folder, then select **Updates → Install a downloaded update → Reload installed files**. This reloads the extension from disk. Your bookmarks and local mission history stay in the same browser profile.
+- Automatic installation requires a browser-managed update channel. When the browser has downloaded and staged an update through such a channel, Salvage Index reloads itself to activate it. The GitHub ZIP uses the manual file replacement above. [Chrome’s extension update lifecycle](https://developer.chrome.com/docs/extensions/develop/concepts/extensions-update-lifecycle)
+- The reference catalog works offline. Community searches send the item query and selected filters to legends-rpg.com. Bookmarks and recent-item history remain local. Update checks request public release metadata from GitHub.
 
 ## Troubleshooting
 

@@ -1,4 +1,5 @@
 'use strict';
+importScripts('loot-store.js','community.js','community-worker.js','loot-worker.js');
 
 const repo = 'pixelgraple/dead-zone-salvage-index';
 const endpoint = 'https://api.github.com/repos/' + repo + '/releases/latest';

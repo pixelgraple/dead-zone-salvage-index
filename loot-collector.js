@@ -24,7 +24,7 @@
     });
   },true);
   async function collect(){
-    if(busy || Date.now()<quietUntil || Date.now()<nextCheck)return;
+    if(!chrome.runtime?.id || busy || Date.now()<quietUntil || Date.now()<nextCheck)return;
     const stage=document.getElementById('flashWrapper');
     if(!stage || !stage.textContent.includes('MISSION REPORT'))return;
     const box=R.report();

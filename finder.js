@@ -134,6 +134,8 @@
     if(!globalThis.chrome?.runtime?.id)return;
     communityTimer=setTimeout(async()=>{
       try{
+        const optionalSites=chrome.runtime.getManifest().optional_host_permissions;
+        if(optionalSites && !await chrome.permissions.contains({origins:optionalSites}))return;
         let hit=communityCache.get(name);
         if(!hit||Date.now()-hit.at>60000){
           const results=await CommunityLoot.search(name,'','',undefined,true);

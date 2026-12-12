@@ -1,10 +1,12 @@
 'use strict';
-// Attach to open maps on an upgrade. Future navigations use the manifest entry.
+async function attachToOpenGames(){
+  const tabs=await chrome.tabs.query({url:'https://game.deadzonegame.net/*'});
+  for(const tab of tabs)await chrome.scripting.executeScript({target:{tabId:tab.id},files:['loot-reader.js','live-pickups.js','loot-collector.js']}).catch(()=>{});
+}
 chrome.runtime.onInstalled.addListener(async()=>{
   if((await chrome.scripting.getRegisteredContentScripts({ids:['salvage-reader']})).length)
     await chrome.scripting.unregisterContentScripts({ids:['salvage-reader']});
-  const tabs=await chrome.tabs.query({url:'https://game.deadzonegame.net/*'});
-  for(const tab of tabs)await chrome.scripting.executeScript({target:{tabId:tab.id},files:['loot-reader.js','live-pickups.js','loot-collector.js']}).catch(()=>{});
+  if(!globalThis.canRecordLoot || await canRecordLoot())await attachToOpenGames();
 });
 chrome.runtime.onMessage.addListener((message,sender,reply)=>{
   if(sender.id!==chrome.runtime.id||!sender.tab||sender.frameId!==0||sender.origin!=='https://game.deadzonegame.net')return;

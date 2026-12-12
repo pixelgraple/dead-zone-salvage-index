@@ -14,6 +14,7 @@ async function flushCommunity(){
     req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
   });
   for(const payload of pending){
+    if(globalThis.canRecordLoot && !await canRecordLoot())return;
     let res;
     try{res=await fetch(CommunityLoot.endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
       headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(10000)});}catch{return;}

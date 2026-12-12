@@ -18,6 +18,10 @@ The shared database receives item names, quantities, building, mission level and
 
 ## Download and extract
 
+The GitHub download below installs the unpacked edition. Store editions for Chrome, Brave and Edge are in preparation. Once published, the browser will install approved updates for its store copy automatically. It controls the update timing.
+
+If you already use the ZIP, export any completed reports you want to keep from **Community → My mission reports → Export reports** before switching. Disable the unpacked copy, install the store copy, then use **Import reports**. Bookmarks, recent searches and pending pickups stay with the original installation. In the store edition, choose **Recording → Enable recording and sharing** to resume contributions. [Privacy policy](PRIVACY.md)
+
 1. Download the **Dead-Zone-Salvage-Index-1.7.0.zip** release asset for desktop Brave, Google Chrome, or Microsoft Edge. [Download the tested 1.7.0 ZIP](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.7.0/Dead-Zone-Salvage-Index-1.7.0.zip) · [Latest release](https://github.com/pixelgraple/dead-zone-salvage-index/releases/latest)
 2. Extract it to a folder you plan to keep, such as **Documents → Dead Zone Salvage Index**. On Windows, right-click the ZIP and choose **Extract All**. On macOS, double-click the ZIP in Finder.
 3. Open the extracted folder. The folder you’ll select in your browser contains `manifest.json`, `finder.html`, and `assets` together. Keep it in place after installation.

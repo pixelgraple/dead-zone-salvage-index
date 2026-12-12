@@ -1,10 +1,14 @@
 # Dead Zone · Salvage Index
 
-[Download Salvage Index 1.11.0](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.11.0/Dead-Zone-Salvage-Index-1.11.0.zip) · [Update an existing installation](#update-an-existing-installation) · [Open the web field guide](https://kluxai.org/deadzone/)
+[Download Salvage Index 1.12.0](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.12.0/Dead-Zone-Salvage-Index-1.12.0.zip) · [Update an existing installation](#update-an-existing-installation) · [Open the web field guide](https://kluxai.org/deadzone/)
 
 Search 2,269 entries for The Last Stand: Dead Zone, compare community loot reports and check past trades. The catalog and its illustrations are available offline.
 
-![Salvage Index showing the illustrated item catalog](https://raw.githubusercontent.com/pixelgraple/dead-zone-salvage-index/v1.11.0/docs/popup.png)
+**Base stats** shows descriptions, effects and item values above the scavenging information. Try **Camouflage in the Apocalypse** for the two durations, or **Anatomy 101** to compare editions. Use the **Edition** selector to change bonuses and timers together. **Copy list** includes every documented edition.
+
+The reference uses archived game values before random modifiers and level scaling. Current Revive balance may differ. Missing effects are marked as unverified. See [Sources and credits](credits.html) for the data sources.
+
+![Salvage Index showing the illustrated item catalog](https://raw.githubusercontent.com/pixelgraple/dead-zone-salvage-index/v1.12.0/docs/popup.png)
 
 The new toolbar and pop-out match the KluxAI field guide. Use the grid and list buttons to switch layouts. Open a card, then choose **Field guide** to see that item on the website with your current level filters. The next time you open Salvage Index it remembers the last item you selected.
 
@@ -43,7 +47,7 @@ The ZIP below installs the unpacked edition. Store editions for Chrome, Brave an
 
 If you already use the ZIP, export any completed reports you want to keep from **Community → My mission reports → Export reports** before switching. Disable the unpacked copy, install the store copy, then use **Import reports**. Bookmarks, recent searches and pending pickups stay with the original installation. In the store edition, choose **Recording → Enable recording and sharing** to resume contributions. [Privacy policy](PRIVACY.md)
 
-1. Download the [1.11.0 extension ZIP](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.11.0/Dead-Zone-Salvage-Index-1.11.0.zip) for desktop Brave, Google Chrome or Microsoft Edge. [Latest release and notes](https://github.com/pixelgraple/dead-zone-salvage-index/releases/latest)
+1. Download the [1.12.0 extension ZIP](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.12.0/Dead-Zone-Salvage-Index-1.12.0.zip) for desktop Brave, Google Chrome or Microsoft Edge. [Latest release and notes](https://github.com/pixelgraple/dead-zone-salvage-index/releases/latest)
 2. Extract it to a folder you plan to keep, such as **Documents → Dead Zone Salvage Index**. On Windows, right-click the ZIP and choose **Extract All**. On macOS, double-click the ZIP in Finder.
 3. Open the extracted folder. The folder you’ll select in your browser contains `manifest.json`, `finder.html`, and `assets` together. Keep it in place after installation.
 

@@ -274,6 +274,12 @@
     guide.title = 'Open ' + item.name + ' in the web field guide';
     $('itemName').textContent = item.name;
     showArt($('itemArt'),item,$('itemArt').parentElement);
+    const stats = $('itemStats');
+    if (stats.dataset.item !== item.name) {
+      const panel = SalvageDetails.render(item,icon('book'),true);
+      stats.replaceChildren(...(panel ? [panel] : []));
+      stats.dataset.item = item.name;
+    }
     $('article').hidden=!!item.communityOnly;
     if(!item.communityOnly)$('article').href = referenceURL(item); $('articleLabel').textContent = item.sourceLabel || (item.sourceUrl ? 'Game directory' : 'Wiki entry'); $('article').setAttribute('aria-label',item.name + ' source');
     const recycle = section(sourceTitle(item), 'salvage', 'recycle');
@@ -292,7 +298,6 @@
       recycle.append(boxes);
     }
     const places = section('Likely scavenging locations','pin','place');
-    if(Object.hasOwn(ITEM_LEVELS,item.name))places.append(el('p','level-note','Catalog item levels '+ITEM_LEVELS[item.name].map(([lo,hi])=>lo===hi?lo:lo+'–'+hi).join(', ')));
     if (item.anyMissionArea) places.append(el('p','fact-note','Any mission area, including low-level neighborhoods.'));
     if (item.missionMinimum != null) places.append(el('p','level-note','Mission level ' + item.missionMinimum + '+'));
     if (item.locations.length) sourceList(places, item.locations);
@@ -452,7 +457,7 @@
     const acquisition = [...rows, ...useLines(item.routes || []), ...(item.method ? [item.method] : []), ...(item.boxSources?.length ? ['Possible box drops', ...item.boxSources] : [])];
     const ranks=viewingUses?[]:[...$('rankResults').querySelectorAll('li')].map(row=>[...row.querySelectorAll('strong,small')].map(n=>n.textContent).join(' · '));
     if (!acquisition.length && !places.length && !item.scavenge) acquisition.push('Acquisition source unverified.');
-    return [item.name, ...(acquisition.length ? ['', sourceTitle(item), ...acquisition] : []),
+    return [item.name, ...SalvageDetails.lines(item), ...(acquisition.length ? ['', sourceTitle(item), ...acquisition] : []),
       '', 'Likely scavenging locations', ...(places.length ? places : [item.scavenge ? 'Found by scavenging. The wiki names no specific building.' : 'No verified scavenging location for this item.']),
       ...(ranks.length?['','Top reported places · '+$('rankScope').firstChild.textContent,...ranks]:[]),
       ...(item.uses?.length ? ['', 'Used for', ...useLines(item.uses)] : []),

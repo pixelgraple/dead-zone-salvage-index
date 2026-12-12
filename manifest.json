@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Dead Zone · Salvage Index",
-  "version": "1.11.0",
-  "description": "Find items, recipes and past trades. Compare loot by map zone and building using complete mission reports.",
+  "version": "1.12.0",
+  "description": "Look up item descriptions, base stats, book effects, recipes and trades. Compare loot by zone, building and level.",
   "icons": {"16": "assets/icon-16.png", "32": "assets/icon-32.png", "48": "assets/icon-48.png", "128": "assets/icon-128.png"},
   "action": {
     "default_title": "Open Dead Zone Salvage Index",

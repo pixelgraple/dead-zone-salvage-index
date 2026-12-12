@@ -8,10 +8,13 @@
   <link rel="icon" href="assets/icon-32.png">
   <link rel="stylesheet" href="range.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="assets/item-details.css">
   <link rel="stylesheet" href="fair-trade.css">
   <script defer src="catalog.js"></script>
   <script defer src="catalog-levels.js"></script>
   <script defer src="assets/item-art.js"></script>
+  <script defer src="assets/base-stats.js"></script>
+  <script defer src="assets/item-details.js"></script>
   <script defer src="search.js"></script>
   <script defer src="community.js"></script>
   <script defer src="fair-trade-data.js"></script>
@@ -80,6 +83,7 @@
             <div class="item-title"><span class="item-type" id="itemType"></span><h2 id="itemName"></h2></div>
             <button id="save" type="button" class="icon-button save" aria-pressed="false" aria-label="Save item"><i class="icon i-bookmark"></i></button>
           </header>
+          <div id="itemStats"></div>
           <div class="item-views" role="group" aria-label="Item information">
             <button id="findView" type="button" aria-pressed="true">Where to find it</button>
             <button id="useView" type="button" aria-pressed="false">Used for</button>

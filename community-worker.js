@@ -21,10 +21,25 @@ async function flushCommunity(){
       delete outbound.itemLevels;
       outbound.items=outbound.items.map(({name,quantity})=>({name,quantity}));
     }
+    if(outbound.rolls && (!outbound.itemLevels || !await LootJournal.rollSharing()))delete outbound.rolls;
     let res;
     if(outbound.items || outbound.district){
-      try{res=await fetch(CommunityLoot.endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
-        headers:{'Content-Type':'application/json'},body:JSON.stringify(outbound),signal:AbortSignal.timeout(10000)});}catch{return;}
+      const send=()=>fetch(CommunityLoot.endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify(outbound),signal:AbortSignal.timeout(10000)});
+      try{
+        res=await send();
+        // Optional fields must never prevent a normal find-rate contribution.
+        if(outbound.rolls && [413,422].includes(res.status)){
+          delete outbound.rolls;
+          if(globalThis.canRecordLoot && !await canRecordLoot())return;
+          if(!await LootJournal.districtSharing())delete outbound.district;
+          if(!await LootJournal.itemLevelSharing()){
+            delete outbound.itemLevels;
+            outbound.items=outbound.items.map(({name,quantity})=>({name,quantity}));
+          }
+          res=await send();
+        }
+      }catch{return;}
       if(!res.ok){if(res.status!==422)return;console.warn('Unsupported mission data excluded from community results.');}
       else{const ack=await res.json().catch(()=>null);if(typeof ack?.saved!=='boolean')return;}
     }

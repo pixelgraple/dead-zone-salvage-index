@@ -2,7 +2,7 @@
 const site = chrome.runtime.getManifest().optional_host_permissions[0];
 const readers = ['loot-reader.js', 'live-pickups.js', 'loot-collector.js'];
 globalThis.canRecordLoot = () => chrome.permissions.contains({origins: [site]});
-importScripts('loot-store.js', 'community.js', 'community-worker.js', 'loot-worker.js');
+importScripts('assets/revive-rolls.js', 'loot-store.js', 'community.js', 'community-worker.js', 'loot-worker.js');
 
 // This registration survives worker suspensions and is limited to the game.
 async function syncReaders() {

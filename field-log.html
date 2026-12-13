@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="field-log.css">
   <script defer src="community.js"></script>
   <script defer src="community-view.js"></script>
+  <script defer src="assets/revive-rolls.js"></script>
   <script defer src="loot-store.js"></script>
   <script defer src="field-log.js"></script>
 </head>
@@ -56,7 +57,7 @@
           <div id="community-names"></div>
         </div>
         <aside class="journal-settings" aria-label="Community settings">
-          <section class="journal-sharing">
+          <section class="journal-sharing" id="sharing">
             <h2>Report sharing</h2>
             <div class="zone-sharing">
               <label>Share map zones<input type="checkbox" id="share-districts" aria-describedby="zone-note" disabled></label>
@@ -65,6 +66,10 @@
             <div class="zone-sharing">
               <label>Share item levels<input type="checkbox" id="share-item-levels" aria-describedby="level-note" disabled></label>
               <p id="level-note">Include the levels printed on item cards in future completed reports.</p>
+            </div>
+            <div class="zone-sharing">
+              <label>Share item rolls<input type="checkbox" id="share-rolls" aria-describedby="roll-note" disabled></label>
+              <p id="roll-note">Turn on Share item levels first. Contribute numeric equipment stats and quality from future complete scans to the public ranges. Previous reports stay local.</p>
             </div>
           </section>
           <section class="journal-guide">
@@ -97,7 +102,7 @@
         <section id="odds" aria-live="polite"></section>
         <div class="log-heading"><h2>Returned missions</h2><span id="total"></span></div>
         <div id="runs"></div>
-        <p class="local-note">Your detailed item cards stay in this browser. As you pick up loot and complete missions, the community index receives item names, quantities, building, mission level and, if you enable sharing above, map zone and item levels.</p>
+        <p class="local-note">Images and full cards stay in this browser. The community index receives item names, quantities, building and mission level. Zone, item level and stat sharing are optional.</p>
       </details>
     </div>
   </main>

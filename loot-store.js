@@ -43,17 +43,59 @@ const LootJournal = (() => {
   }
   const districtSharing=()=>sharingSetting('shareDistricts');
   const itemLevelSharing=()=>sharingSetting('shareItemLevels');
-  async function setItemLevelSharing(enabled){
+  const rollSharing=()=>sharingSetting('shareRolls');
+  const setItemLevelSharing=enabled=>setSharing('shareItemLevels',enabled);
+  const setRollSharing=enabled=>setSharing('shareRolls',enabled);
+  async function setSharing(name,enabled){
     const database=await db();
     return new Promise((resolve,reject)=>{
-      const tx=database.transaction('meta','readwrite');
-      tx.objectStore('meta').put(enabled===true,'shareItemLevels');
+      const tx=database.transaction(['meta','outbox'],'readwrite'),meta=tx.objectStore('meta');
+      if(name==='shareRolls' && enabled){
+        const q=meta.get('shareItemLevels');
+        q.onsuccess=()=>{if(q.result===true)meta.put(true,name);else tx.abort();};
+      }else meta.put(enabled===true,name);
+      if(!enabled){
+        // Remove queued optional data too. Re-enabling only covers future reports.
+        meta.put(false,'shareRolls');
+        const q=tx.objectStore('outbox').openCursor();
+        q.onsuccess=()=>{
+          const c=q.result;if(!c)return;
+          const entry=c.value;
+          delete entry.rolls;
+          if(name==='shareItemLevels' && entry.itemLevels){
+            delete entry.itemLevels;
+            entry.items=entry.items.map(({name,quantity})=>({name,quantity}));
+          }
+          c.update(entry);c.continue();
+        };
+      }
       tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error);
     });
   }
-  function cardLevel(i){
-    const label=i.extra?.map(s=>/^\s*(?:level|lvl\.?)\s+(\d{1,3})\s*$/i.exec(s)).find(Boolean);
-    const n=label && Number(label[1]);return n>=1 && n<=200?n:null;
+  const cardLevel=RollStats.level;
+  // A compact local projection keeps images and descriptions out of popup queries.
+  // Keyed by the same report ID, including old and imported complete reports.
+  const rollKey=id=>['rolls-v1',id];
+  async function localRolls(){
+    const database=await db();
+    return new Promise((resolve,reject)=>{
+      const tx=database.transaction(['meta','reports'],'readwrite');
+      const meta=tx.objectStore('meta'),reports=tx.objectStore('reports'),rows=[];
+      const q=reports.openKeyCursor();
+      q.onsuccess=()=>{
+        const c=q.result;if(!c)return;
+        const k=rollKey(c.primaryKey),cached=meta.get(k);
+        cached.onsuccess=()=>{
+          if(cached.result){rows.push(...cached.result);c.continue();return;}
+          const full=reports.get(c.primaryKey);
+          full.onsuccess=()=>{
+            const cards=RollStats.extract(full.result.items);
+            rows.push(...cards);meta.put(cards,k);c.continue();
+          };
+        };
+      };
+      tx.oncomplete=()=>resolve(rows);tx.onabort=tx.onerror=()=>reject(tx.error);
+    });
   }
   function sharedItems(items,includeLevels){
     const groups=new Map();
@@ -129,6 +171,7 @@ const LootJournal = (() => {
     // need a per-profile namespace so unrelated players' returns stay distinct.
     const richArchive=!r.tracked && new Set(r.items.map(i=>i.name)).size>=12 && r.items.filter(i=>i.body.includes('DMG PER SECOND')).length>=2;
     const receipt=await receiptFor(database,richArchive?archiveKey(r):(r.tracked?r.id:fingerprint),richArchive);
+    const cards=RollStats.extract(r.items);
     return new Promise((resolve,reject)=>{
       const tx=database.transaction(['reports','outbox','drafts','meta'],'readwrite'),store=tx.objectStore('reports');
       if(contribute&&r.tracked)tx.objectStore('drafts').delete(r.id);
@@ -138,18 +181,25 @@ const LootJournal = (() => {
         const setting=tx.objectStore('meta').get('shareItemLevels');
         setting.onsuccess=()=>{
           const levels=setting.result===true;
-          enqueue(tx,{receipt,building:r.building,level:r.level,items:sharedItems(r.items,levels),...(levels && {itemLevels:true})},r.district);
+          const data={receipt,building:r.building,level:r.level,items:sharedItems(r.items,levels),...(levels && {itemLevels:true})};
+          if(!levels||!cards.length){enqueue(tx,data,r.district);return;}
+          const share=tx.objectStore('meta').get('shareRolls');
+          share.onsuccess=()=>{
+            if(share.result===true)data.rolls=cards;
+            enqueue(tx,data,r.district);
+          };
         };
         return receipt;
       }
-      function keep(old){if(contribute&&!old.publicReceipt)store.put({...old,publicReceipt:publish(old)});}
+      function keep(old){if(contribute&&!old.publicReceipt&&old.fingerprint===fingerprint)store.put({...old,publicReceipt:publish(old)});}
       const byId=store.get(r.id);
       byId.onsuccess=()=>{if(byId.result){keep(byId.result);return;}
         const byContent=store.index('fingerprint').getAll(fingerprint);
         byContent.onsuccess=()=>{
           const untracked=byContent.result.find(old=>!old.tracked);
           if(byContent.result.length && !r.tracked){keep(byContent.result[0]);return;}
-          if(untracked && r.tracked)store.delete(untracked.id);
+          if(untracked && r.tracked){store.delete(untracked.id);tx.objectStore('meta').delete(rollKey(untracked.id));}
+          tx.objectStore('meta').put(cards,rollKey(r.id));
           store.add({...r,tracked:r.tracked===true,fingerprint,publicReceipt:publish(untracked)});added=!untracked;
         };
       };
@@ -174,5 +224,5 @@ const LootJournal = (() => {
     return [...groups.values()].sort((a,b)=>b.hits/b.runs-a.hits/a.runs||b.runs-a.runs||a[field].localeCompare(b[field]));
   }
   function matches(i,term){return key(i.name).includes(key(term));}
-  return {format,validate,resource,full,save,pickups,all,rates,matches,db,archiveKey,districtSharing,setDistrictSharing,itemLevelSharing,setItemLevelSharing,cardLevel};
+  return {format,validate,resource,full,save,pickups,all,rates,matches,db,archiveKey,districtSharing,setDistrictSharing,itemLevelSharing,setItemLevelSharing,cardLevel,rollSharing,setRollSharing,localRolls};
 })();

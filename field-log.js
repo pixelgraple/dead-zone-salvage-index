@@ -9,10 +9,20 @@
   function hide(){clearTimeout(hoverTimer);active?.removeAttribute('aria-describedby');active=null;pinned=false;tip.hidden=true;}
   function later(){clearTimeout(hoverTimer);if(!pinned)hoverTimer=setTimeout(hide,160);}
   function place(){
-    if(!active||tip.hidden)return;const r=active.getBoundingClientRect(), t=tip.getBoundingClientRect();
-    const x=r.right+8+t.width<=innerWidth?r.right+8:r.left-t.width-8;
+    if(!active||tip.hidden)return;
+    tip.style.maxHeight='';
+    const r=active.getBoundingClientRect(), t=tip.getBoundingClientRect();
+    const right=r.right+16+t.width<=innerWidth,left=r.left>=t.width+16;
+    const x=right?r.right+8:left?r.left-t.width-8:r.left+(r.width-t.width)/2;
+    let y=r.top;
+    if(!right&&!left){
+      const above=r.top-16,below=innerHeight-r.bottom-16;
+      const room=Math.max(60,above,below);
+      tip.style.maxHeight=room+'px';
+      y=above>below?r.top-8-Math.min(room,t.height):r.bottom+8;
+    }
     tip.style.left=Math.max(8,Math.min(x,innerWidth-t.width-8))+'px';
-    tip.style.top=Math.max(8,Math.min(r.top,innerHeight-t.height-8))+'px';
+    tip.style.top=Math.max(8,Math.min(y,innerHeight-tip.offsetHeight-8))+'px';
   }
   function show(b,i,r){
     if(pinned && b!==active)return;
@@ -34,6 +44,12 @@
       }else{flush();detail.append(node('p','tip-note'+(/STORAGE FULL/i.test(line)?' full':''),line));}
     }flush();
     tip.replaceChildren(h,header,body,detail,node('div','tip-origin',title(r.district)+' · '+title(r.building)+' · Level '+r.level+' · '+i.quantity+' found'));
+    const roll=RollStats.parse(i);
+    if(roll){
+      const link=node('a','tip-roll','Compare level '+roll.itemLevel+' rolls ↗');
+      link.href='finder.html?'+new URLSearchParams({rollItem:roll.name,levelType:'item',minLevel:roll.itemLevel,maxLevel:roll.itemLevel})+'#rolls';
+      link.target='_blank';link.rel='noopener';tip.append(link);
+    }
     tip.hidden=false;place();
   }
   function tile(i,r){
@@ -97,12 +113,20 @@
   const note=s=>{$('notice').textContent=s;};
   const share=$('share-districts');
   const levels=$('share-item-levels');
-  LootJournal.itemLevelSharing().then(enabled=>{levels.checked=enabled;levels.disabled=false;}).catch(e=>note(e.message));
-  levels.onchange=async()=>{
-    levels.disabled=true;
-    try{await LootJournal.setItemLevelSharing(levels.checked);}
-    catch(e){levels.checked=!levels.checked;note(e.message);}
-    finally{levels.disabled=false;}
+  const rolls=$('share-rolls');
+  async function refreshSettings(){
+    const [levelOn,rollOn]=await Promise.all([LootJournal.itemLevelSharing(),LootJournal.rollSharing()]);
+    levels.checked=levelOn;rolls.checked=levelOn&&rollOn;
+    levels.disabled=false;rolls.disabled=!levelOn;
+  }
+  refreshSettings().catch(e=>note(e.message));
+  levels.onchange=rolls.onchange=async e=>{
+    levels.disabled=rolls.disabled=true;
+    try{
+      if(e.target===levels)await LootJournal.setItemLevelSharing(levels.checked);
+      else await LootJournal.setRollSharing(rolls.checked);
+    }catch{note('Could not save the sharing setting. Check item levels and try again.');}
+    finally{refreshSettings().catch(e=>note(e.message));}
   };
   LootJournal.districtSharing().then(enabled=>{share.checked=enabled;share.disabled=false;}).catch(e=>note(e.message));
   share.onchange=async()=>{
@@ -115,6 +139,7 @@
     const f=e.target.files[0];if(!f)return;if(f.size>64*1024*1024)throw Error('Choose a file smaller than 64 MB.');
     const data=JSON.parse(await f.text());if(data.format!==LootJournal.format||!Array.isArray(data.reports))throw Error('Choose a Salvage Index field log.');
     data.reports.forEach(LootJournal.validate);let count=0;for(const r of data.reports)if(await LootJournal.save(r))count++;
+    const channel=new BroadcastChannel('salvage-missions');channel.postMessage('imported');channel.close();
     await reload();note(count+' new mission reports imported.');
   }catch(error){note(error.message);}finally{e.target.value='';}};
   $('export').onclick=()=>{const a=node('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({format:LootJournal.format,reports})],{type:'application/json'}));a.download='Salvage-Index-field-log.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);};

@@ -31,7 +31,8 @@
   }
   const query = $('query');
   const lastName=read('last');
-  let selected = items.get(params.get('item')) || (lastName && (items.get(lastName)||IndexSearch.reportedItem(lastName))) || items.get('Cylinder');
+  const rollItem=params.get('rollItem')?.trim().slice(0,160);
+  let selected = (rollItem&&(items.get(rollItem)||IndexSearch.reportedItem(rollItem))) || items.get(params.get('item')) || (lastName && (items.get(lastName)||IndexSearch.reportedItem(lastName))) || items.get('Cylinder');
   let shelf = 'quick', results = [], active = -1, browsing = false, expanded = false;
   let pendingRecent = null, commitTimer, feedbackTimer;
   let viewingUses=params.get('view')==='uses';
@@ -292,12 +293,15 @@
     guide.title = 'Open ' + item.name + ' in the web field guide';
     $('itemName').textContent = item.name;
     const stats = $('itemStats');
-    if (stats.dataset.item !== item.name) {
+    if (stats.dataset.item !== item.name || stats.dataset.scope !== scopeKey()) {
       const displayArt = row=>showArt($('itemArt'),item,$('itemArt').parentElement,row);
       displayArt();
       const panel = SalvageDetails.render(item,icon('book'),true,name=>select(items.get(name),true),displayArt);
-      stats.replaceChildren(...(panel ? [panel] : []));
+      const rolls=MissionRolls.render(item,true,range,icon('salvage'));
+      stats.replaceChildren(...[panel,rolls].filter(Boolean));
+      if(rolls && location.hash==='#rolls' && item.name===rollItem)requestAnimationFrame(()=>rolls.scrollIntoView({block:'center'}));
       stats.dataset.item = item.name;
+      stats.dataset.scope = scopeKey();
     }
     $('article').hidden=!!item.communityOnly;
     if(!item.communityOnly)$('article').href = referenceURL(item); $('articleLabel').textContent = item.sourceLabel || (item.sourceUrl ? 'Game directory' : 'Wiki entry'); $('article').setAttribute('aria-label',item.name + ' source');
@@ -579,7 +583,7 @@
   const tradeView=SalvageFairTrade.mount(params,tradeImage);
   $('itemTrades').addEventListener('click',()=>tradeView.forItem(selected.name));
   syncClear();filterLabel();
-  if(params.has('browse') || (!lastName && !params.has('item') && !params.has('q') && !params.has('view'))) browse(false);
+  if(params.has('browse') || (!lastName && !rollItem && !params.has('item') && !params.has('q') && !params.has('view'))) browse(false);
   else if(params.get('q')) {query.value=params.get('q').slice(0,100);searchInput(true);}
   else showItem();
   if(sourceMode==='community'||CommunityLoot.active(range))void loadNames();

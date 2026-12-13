@@ -1,10 +1,20 @@
 # Dead Zone · Salvage Index
 
-[Download Salvage Index 1.13.0](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.13.0/Dead-Zone-Salvage-Index-1.13.0.zip) · [Update an existing installation](#update-an-existing-installation) · [Open the web field guide](https://kluxai.org/deadzone/)
+[Download Salvage Index 1.14.0](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.14.0/Dead-Zone-Salvage-Index-1.14.0.zip) · [Update an existing installation](#update-an-existing-installation) · [Open the web field guide](https://kluxai.org/deadzone/)
 
 Search 2,269 entries for The Last Stand: Dead Zone, compare community loot reports and check past trades. The catalog and its illustrations are available offline.
 
-## Revive stats in 1.13.0
+## Mission rolls in 1.14.0
+
+Open a weapon or gear card and scroll to **Mission rolls**. **Mine** uses complete reports saved in this browser, including earlier scans and local imports. **Community** shows the public sample separately. You can also pin a card under **My mission reports** and click **Compare level … rolls**.
+
+1. Leave the completed mission report open until the loot scan finishes. Pickup notices alone only contain names and quantities.
+2. Pick an **Item level**. Its number comes from the equipment card. The most sampled level appears first. Pick a **Variant** to isolate a displayed name and quality. All variants can include different modifiers.
+3. Read **Min**, **Max** and **Seen** for each stat. A single reading appears once. Lower and upper damage each have their own observed range. Missing values are excluded. Two copies in two slots count separately. A report retry adds no new samples.
+
+To contribute, turn on **Community → Report sharing → Share item levels**, then **Share item rolls**. Both settings start off. Only new complete reports contribute recognized values. Private reports are never uploaded retroactively for rolls. Observations reflect the versions people played and may change with new drops. They cannot establish the theoretical limits.
+
+## Revive stats
 
 The December 13, 2026 snapshot of the [Revive item list](https://deadzonegame.net/items) includes 2,200 item IDs on 2,150 cards. Editions share a card where appropriate. The remaining 119 reference cards keep their existing historical information. Five component icons were missing at the source.
 
@@ -18,7 +28,7 @@ Open **Search filters** and select **Weapon** or **Armor & vests**. Sort by **Ma
 
 The new toolbar and pop-out match the KluxAI field guide. Use the grid and list buttons to switch layouts. Open a card, then choose **Field guide** to see that item on the website with your current level filters. The next time you open Salvage Index it remembers the last item you selected.
 
-The unpacked edition automatically records and shares loot on the game site. Map zones and individual item levels are optional. [Read the privacy policy](PRIVACY.md)
+The unpacked edition automatically records and shares loot on the game site. Map zones, item levels and numeric equipment rolls are optional. [Read the privacy policy](PRIVACY.md)
 
 ## Fair Trade
 
@@ -37,7 +47,7 @@ For item-level statistics, contributors can enable **Community → Share item le
 
 Open **Community finds** on an item card or search the [public loot index](https://legends-rpg.com/deadzone-salvage/). Anyone can search with the game closed. Choose a map zone, building or mission level to narrow the sample. Zones are sorted by the percentage of complete missions with a match. Equal rates put the larger sample first. A mission counts once if any recovered item name matches the search.
 
-**You can close the mission report right away.** During a manual mission, Salvage Index saves each pickup under the building and mission level as soon as its name finishes appearing. Those items are searchable under **Observed during play**, even if you close the report before the scan finishes.
+**For names alone, you can close the report right away.** During a manual mission, Salvage Index saves each pickup under the building and mission level as soon as its name finishes appearing. Those items are searchable under **Observed during play**. Leave the report open for the complete scan to capture equipment rolls and count toward find rates.
 
 **Only complete reports count toward find percentages.** If 2 of 10 complete Store reports contain Wire, the find rate is 20%. Spotting Wire on another run makes it searchable immediately and leaves the rate at 20%. If the scan later confirms Wire on that run, the rate becomes 3 of 11. The final quantities replace the live ones for that mission, so the same Wire is counted once.
 

@@ -1,14 +1,20 @@
 # Dead Zone · Salvage Index
 
-[Download Salvage Index 1.12.0](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.12.0/Dead-Zone-Salvage-Index-1.12.0.zip) · [Update an existing installation](#update-an-existing-installation) · [Open the web field guide](https://kluxai.org/deadzone/)
+[Download Salvage Index 1.13.0](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.13.0/Dead-Zone-Salvage-Index-1.13.0.zip) · [Update an existing installation](#update-an-existing-installation) · [Open the web field guide](https://kluxai.org/deadzone/)
 
 Search 2,269 entries for The Last Stand: Dead Zone, compare community loot reports and check past trades. The catalog and its illustrations are available offline.
 
-**Base stats** shows descriptions, effects and item values above the scavenging information. Try **Camouflage in the Apocalypse** for the two durations, or **Anatomy 101** to compare editions. Use the **Edition** selector to change bonuses and timers together. **Copy list** includes every documented edition.
+## Revive stats in 1.13.0
 
-The reference uses archived game values before random modifiers and level scaling. Current Revive balance may differ. Missing effects are marked as unverified. See [Sources and credits](credits.html) for the data sources.
+The December 13, 2026 snapshot of the [Revive item list](https://deadzonegame.net/items) includes 2,200 item IDs on 2,150 cards. Editions share a card where appropriate. The remaining 119 reference cards keep their existing historical information. Five component icons were missing at the source.
 
-![Salvage Index showing the illustrated item catalog](https://raw.githubusercontent.com/pixelgraple/dead-zone-salvage-index/v1.12.0/docs/popup.png)
+Open **Search filters** and select **Weapon** or **Armor & vests**. Sort by **Max damage**, **Min damage**, **Health**, a resistance or a scavenging bonus to put the highest published values first. Unlisted values follow. Search by name or try **scavenge speed**. The armor group matches gear with the original vest slot by ID.
+
+**Revive stats** shows the listed damage per hit, level, quality and bonuses. Single bonuses and caps are labeled separately. The catalog does not estimate random rolls or the effect of leveling. Open the details below to see listed prices, recipes, recycling yields and supply boxes. Select a linked ingredient to view its card.
+
+**Original game stats** and **Original book effects & editions** keep the earlier reference available. Try **Camouflage in the Apocalypse** for two durations or **Anatomy 101** to compare editions. **Copy list** includes the source date and documented editions. See [Sources and credits](credits.html).
+
+![Salvage Index showing Revive stats](https://raw.githubusercontent.com/pixelgraple/dead-zone-salvage-index/v1.13.0/docs/revive.png)
 
 The new toolbar and pop-out match the KluxAI field guide. Use the grid and list buttons to switch layouts. Open a card, then choose **Field guide** to see that item on the website with your current level filters. The next time you open Salvage Index it remembers the last item you selected.
 
@@ -23,7 +29,7 @@ The bundled trade history works offline. To bring in a newer desktop catalog, ch
 
 ## Search by level and compare reported places
 
-Open **Search filters**, choose **Mission level** or **Item level**, type a lower or upper bound (or both), and select **Apply**. Use **Browse matches** with **Weapon**, **Gear**, or **Community finds** to narrow the list. Equal bounds search one level. Reference item levels come from the original item definitions. Each item card lists up to five reported building and zone pairs, ranked by the fraction of complete missions that found the item. Each row shows the sample size.
+Open **Search filters**, choose **Mission level** or **Item level**, type a lower or upper bound (or both), and select **Apply**. Use **Browse matches** with **Weapon**, **Gear**, or **Community finds** to narrow the list. Equal bounds search one level. Reference levels use Revive where available. When only a minimum is listed, the filter includes just that confirmed level. Each item card lists up to five reported building and zone pairs, ranked by the fraction of complete missions that found the item. Each row shows the sample size.
 
 For item-level statistics, contributors can enable **Community → Share item levels**. Only future complete reports with conclusive item-level evidence count. Ordinary mission-level rates continue to include older complete reports.
 
@@ -47,7 +53,7 @@ The ZIP below installs the unpacked edition. Store editions for Chrome, Brave an
 
 If you already use the ZIP, export any completed reports you want to keep from **Community → My mission reports → Export reports** before switching. Disable the unpacked copy, install the store copy, then use **Import reports**. Bookmarks, recent searches and pending pickups stay with the original installation. In the store edition, choose **Recording → Enable recording and sharing** to resume contributions. [Privacy policy](PRIVACY.md)
 
-1. Download the [1.12.0 extension ZIP](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.12.0/Dead-Zone-Salvage-Index-1.12.0.zip) for desktop Brave, Google Chrome or Microsoft Edge. [Latest release and notes](https://github.com/pixelgraple/dead-zone-salvage-index/releases/latest)
+1. Download the **Dead-Zone-Salvage-Index** ZIP under **Assets** on the [latest release](https://github.com/pixelgraple/dead-zone-salvage-index/releases/latest) for desktop Brave, Google Chrome or Microsoft Edge.
 2. Extract it to a folder you plan to keep, such as **Documents → Dead Zone Salvage Index**. On Windows, right-click the ZIP and choose **Extract All**. On macOS, double-click the ZIP in Finder.
 3. Open the extracted folder. The folder you’ll select in your browser contains `manifest.json`, `finder.html`, and `assets` together. Keep it in place after installation.
 

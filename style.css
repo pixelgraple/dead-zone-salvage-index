@@ -113,7 +113,8 @@ input[type=checkbox]{accent-color:var(--red)}
 .lookup-filters[open]{padding-bottom:2px;border-bottom:1px solid var(--line);margin-bottom:8px}
 .lookup-filters .level-range{display:grid;grid-template-columns:minmax(0,1fr) 15% 15% auto auto}
 .lookup-filters .level-range input,.lookup-filters .level-range select,.catalog-choices select{width:100%}
-.catalog-choices{display:grid;grid-template-columns:minmax(0,1.26fr) minmax(0,1fr) auto}
+.lookup-filters .catalog-choices{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr)}
+.lookup-filters .catalog-choices #browseFiltered{grid-column:2}
 #filterState:not(:empty){padding-bottom:6px;color:var(--muted);font-size:12px}
 #detailView{padding-bottom:12px}
 

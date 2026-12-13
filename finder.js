@@ -39,10 +39,13 @@
   let range=CommunityLoot.rangeFrom(initialRange), sourceMode=read('lookup-source')==='community'?'community':'all',category=read('lookup-type')||'';
   let feedNames=new Set(),feedController,feedKey='',feedReady=false,showAllFor=read('all-ranks-for')||'';
   const nameKey=s=>s.trim().toLowerCase();
+  const sort=$('statSort');
+  for (const [key,label] of Revive.sortOptions) sort.add(new Option(label+' ↓',key));
+  if (Revive.isSort(params.get('sort'))) sort.value=params.get('sort');
   const canon=new Map(MATERIALS.map(i=>[nameKey(i.name),i]));
   const scopeKey=()=>CommunityLoot.writeRange(new URLSearchParams(),range).toString();
   function qualifies(item){
-    return (!category || (category==='Book'?item.tags?.includes('book'):item.type===category))
+    return (!category || (category==='Armor'?Revive.armor(item):category==='Book'?item.tags?.includes('book'):item.type===category))
       && (sourceMode==='community'?feedNames.has(nameKey(item.name)):CommunityLoot.referenceMatch(item,range)||feedNames.has(nameKey(item.name)));
   }
   function extraItems(){
@@ -50,7 +53,7 @@
   }
   const reportedItems=new Map();
   function filterLabel(){
-    $('filterSummary').textContent=[CommunityLoot.rangeLabel(range),category,sourceMode==='community'?'Community':''].filter(Boolean).join(' · ');
+    $('filterSummary').textContent=[CommunityLoot.rangeLabel(range),category,sourceMode==='community'?'Community':'',sort.value && sort.selectedOptions[0].text].filter(Boolean).join(' · ');
   }
   async function loadNames(){
     const key=scopeKey();if(feedKey===key && (feedReady||feedController))return;
@@ -89,7 +92,8 @@
   $('lookupFilters').ontoggle=()=>{if($('lookupFilters').open)void loadNames();};
   $('lookupSource').onchange=()=>{sourceMode=$('lookupSource').value;write('lookup-source',sourceMode);filterLabel();void loadNames();browse(false);};
   $('lookupType').onchange=()=>{category=$('lookupType').value;write('lookup-type',category);filterLabel();void loadNames();if(query.value.trim())searchInput(true);else browse(false);};
-  $('browseFiltered').onclick=()=>{void loadNames();browse(false);};
+  sort.onchange=()=>{filterLabel();if(query.value.trim())searchInput(true);else browse(false);};
+  $('browseFiltered').onclick=()=>{void loadNames();if(query.value.trim())searchInput(true);else browse(false);};
   $('editLevels').onclick=()=>{$('lookupFilters').open=true;rangeControl.form.elements.minLevel.focus();};
   const el = (tag, cls, text) => {
     const node = document.createElement(tag);
@@ -191,14 +195,27 @@
       ...useLines(entry.children||[],indent+'  ')]);
   }
   const picture = {Cylinder:'cylinder', Wire:'wire', 'Copper Wire':'copper-wire', Insulation:'insulation', Grip:'grip', Cloth:'cloth','Heavy Fabric':'cloth'};
-  function showArt(img, item, sourceLink) {
-    const entry = artwork.get(item.name);
+  function showArt(img, item, sourceLink, edition) {
+    const entry = artwork.get(item.name) || artwork.get(item.baseName);
+    const revive = Revive.image(item,edition);
+    img.removeAttribute('title');
     function fallback() {
       img.onerror = null;
       const icon = Object.hasOwn(picture,item.name) ? picture[item.name] :
         item.type === 'Research' ? 'research' : item.type === 'Component' ? 'component' : 'junk';
       img.src = 'assets/item-' + icon + '.png';
+      img.title = 'Category icon · Item image unavailable';
       if (sourceLink) for (const attr of ['href','title','aria-label']) sourceLink.removeAttribute(attr);
+    }
+    if (revive) {
+      if (sourceLink) {
+        sourceLink.href = revive.source;
+        sourceLink.title = 'Revive image for '+(item.baseName||item.name);
+        sourceLink.setAttribute('aria-label',sourceLink.title);
+      }
+      img.onerror = fallback;
+      img.src = revive.url;
+      return;
     }
     if (!entry) return fallback();
     const [id, origin, path] = entry;
@@ -213,7 +230,7 @@
   }
   function tradeImage(name) {
     const item = items.get(name.split(' · ')[0]);
-    if (!item || !artwork.has(item.name)) return null;
+    if (!item || (!artwork.has(item.name) && !Revive.image(item))) return null;
     const img = el('img');
     img.alt = ''; img.loading = 'lazy';
     showArt(img,item);
@@ -265,7 +282,8 @@
     $('detailView').hidden = false; $('results').hidden = true;
     $('suggest').hidden = !query.value.trim() || results.length < 2;
     query.setAttribute('aria-expanded', 'false'); query.removeAttribute('aria-activedescendant');
-    $('itemType').textContent = (item.event ? 'Event · ' : '') + item.type + (item.gameId ? ' · Original game' : '');
+    const live=Revive.main(item), placesListed=live?.locations || [];
+    $('itemType').textContent = (item.event ? 'Event · ' : '') + item.type + (live?.vest?' · Armor & vests':!live && item.gameId ? ' · Original game' : '');
     const guide = document.querySelector('.guide-link');
     const page = new URL('https://kluxai.org/deadzone/');
     CommunityLoot.writeRange(page.searchParams,range);
@@ -273,10 +291,11 @@
     guide.href = page.href;
     guide.title = 'Open ' + item.name + ' in the web field guide';
     $('itemName').textContent = item.name;
-    showArt($('itemArt'),item,$('itemArt').parentElement);
     const stats = $('itemStats');
     if (stats.dataset.item !== item.name) {
-      const panel = SalvageDetails.render(item,icon('book'),true);
+      const displayArt = row=>showArt($('itemArt'),item,$('itemArt').parentElement,row);
+      displayArt();
+      const panel = SalvageDetails.render(item,icon('book'),true,name=>select(items.get(name),true),displayArt);
       stats.replaceChildren(...(panel ? [panel] : []));
       stats.dataset.item = item.name;
     }
@@ -285,7 +304,7 @@
     const recycle = section(sourceTitle(item), 'salvage', 'recycle');
     if (item.recycle.length) showSources(recycle, item);
     else if (!item.gameId && !item.routes?.length && !item.method && sourceTitle(item).startsWith('Recycle')) recycle.append(el('p','fact-note','No recycling source listed.'));
-    else if (!item.routes?.length && !item.method && !item.boxSources?.length && !item.scavenge && !item.locations.length && !item.mapExamples?.length) recycle.append(el('p', 'fact-note', 'Acquisition source unverified.'));
+    else if (!placesListed.length && !live?.craft && !live?.crates && !live?.offers && !item.routes?.length && !item.method && !item.boxSources?.length && !item.scavenge && !item.locations.length && !item.mapExamples?.length) recycle.append(el('p', 'fact-note', 'Acquisition source unverified.'));
     if (item.routes?.length) recycle.append(useList(item.routes));
     if (item.method) {
       const method = el('p', 'method');
@@ -298,15 +317,17 @@
       recycle.append(boxes);
     }
     const places = section('Likely scavenging locations','pin','place');
+    if (placesListed.length) places.append(el('p','level-note','Revive · '+placesListed.join(' · ')));
     if (item.anyMissionArea) places.append(el('p','fact-note','Any mission area, including low-level neighborhoods.'));
     if (item.missionMinimum != null) places.append(el('p','level-note','Mission level ' + item.missionMinimum + '+'));
-    if (item.locations.length) sourceList(places, item.locations);
+    const additional=item.locations.filter(place=>!placesListed.includes(place.name) || place.note);
+    if (additional.length) sourceList(places,additional);
     if (item.mapExamples?.length) {
       if (item.scavenge) places.append(el('p','fact-note','Found by scavenging. The wiki names no specific building.'));
       places.append(el('p','group-name','Examples from original map layouts'), useList(item.mapExamples),
         el('p','fact-note','These maps contain matching searchable containers. Drop odds by building are unverified.'));
     }
-    if (!item.anyMissionArea && !item.locations.length && !item.mapExamples?.length) places.append(el('p','fact-note', item.scavenge ? 'Found by scavenging. The wiki names no specific building.' : 'No verified scavenging location for this item.'));
+    if (!placesListed.length && !item.anyMissionArea && !item.locations.length && !item.mapExamples?.length) places.append(el('p','fact-note', item.scavenge ? 'Found by scavenging. The wiki names no specific building.' : 'No verified scavenging location for this item.'));
     $('findView').setAttribute('aria-pressed',String(!viewingUses));
     $('useView').setAttribute('aria-pressed',String(viewingUses));
     if(viewingUses){
@@ -346,12 +367,18 @@
     }
   },{root:$('matches'),rootMargin:'180px'});
   function showResults(list) {
+    if (sort.value) list.sort((a,b)=>Revive.compare(a,b,sort.value));
     results = list; active = -1; $('detailView').hidden = true; $('results').hidden = false;
     $('suggest').hidden = true;
     $('resultsTitle').textContent = browsing ? (sourceMode==='community'?'Reported items':'Item catalog') : 'Matches';
     $('matchCount').textContent = list.length.toLocaleString('en-US');
     const guide = document.querySelector('.guide-link');
     guide.href = 'https://kluxai.org/deadzone/' + (scopeKey() ? '?' + scopeKey() : '');
+    const page=new URL(guide.href);
+    if (query.value.trim()) page.searchParams.set('q',query.value.trim());
+    if (category==='Armor') page.searchParams.set('category','armor');
+    if (sort.value) page.searchParams.set('sort',sort.value);
+    guide.href=page.href;
     guide.title = 'Open the web field guide';
     document.querySelector('.layouts').hidden = !list.length;
     pendingImages.disconnect();
@@ -379,7 +406,9 @@
       const title = el('div', 'result-title');
       title.append(el('span','', item.name));
       const hint = el('small','result-hint');
-      if (item.tags?.includes('book')) hint.textContent=item.routes[0].name;
+      const preview=Revive.summary(item,sort.value);
+      if (preview) hint.textContent=preview;
+      else if (item.tags?.includes('book')) hint.textContent=item.routes[0].name;
       else if (item.missionMinimum != null) hint.textContent='Mission level ' + item.missionMinimum + '+';
       else if (item.locations.length) hint.append(icon('pin'),item.locations.slice(0,2).map(p=>p.name).join(' · '));
       else if (item.recycle.length) hint.append(icon('salvage'), item.recycle.length + (item.recycle.length===1?' recycling source':' recycling sources'));
@@ -456,7 +485,9 @@
     if (item.mapExamples?.length) places.push('Example maps with matching containers (original layouts)', ...useLines(item.mapExamples));
     const acquisition = [...rows, ...useLines(item.routes || []), ...(item.method ? [item.method] : []), ...(item.boxSources?.length ? ['Possible box drops', ...item.boxSources] : [])];
     const ranks=viewingUses?[]:[...$('rankResults').querySelectorAll('li')].map(row=>[...row.querySelectorAll('strong,small')].map(n=>n.textContent).join(' · '));
-    if (!acquisition.length && !places.length && !item.scavenge) acquisition.push('Acquisition source unverified.');
+    const live=Revive.main(item);
+    if (live?.locations) places.unshift('Revive · '+live.locations.join(' · '));
+    if (!acquisition.length && !places.length && !item.scavenge && !live?.craft && !live?.offers && !live?.crates) acquisition.push('Acquisition source unverified.');
     return [item.name, ...SalvageDetails.lines(item), ...(acquisition.length ? ['', sourceTitle(item), ...acquisition] : []),
       '', 'Likely scavenging locations', ...(places.length ? places : [item.scavenge ? 'Found by scavenging. The wiki names no specific building.' : 'No verified scavenging location for this item.']),
       ...(ranks.length?['','Top reported places · '+$('rankScope').firstChild.textContent,...ranks]:[]),
@@ -534,7 +565,8 @@
   $('popout').addEventListener('click', () => {
     const url = new URL('finder.html', location.href); url.searchParams.set('window','1'); url.searchParams.set('item',selected.name);
     if (browsing) url.searchParams.set('browse','1');
-    else if (!$('results').hidden && query.value) url.searchParams.set('q',query.value);
+    if (sort.value) url.searchParams.set('sort',sort.value);
+    if (!browsing && !$('results').hidden && query.value) url.searchParams.set('q',query.value);
     if(viewingUses) url.searchParams.set('view','uses');
     tradeView.setURL(url);
     const child = window.open(url.toString(),'dzSalvageReference','popup=yes,width=492,height=730,resizable=yes,scrollbars=yes');

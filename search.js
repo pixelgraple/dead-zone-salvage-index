@@ -35,13 +35,28 @@ const IndexSearch = (() => {
   const index = MATERIALS.map(item => {
     const key = normalize(item.name);
     const tags = (item.tags || []).flatMap(tag => normalize(tag).split(' '));
-    return {item, key, tags, words: key.split(' '), aliases: [...(aliases[item.name] || []), ...(item.aliases || [])].map(normalize)};
+    const extra = [];
+    if (typeof Revive !== 'undefined') {
+      const data=Revive.main(item);
+      if (data?.name && !item.name.startsWith(data.name)) extra.push(data.name);
+      if (data?.vest) tags.push('armor','armour','vest');
+      if (data) {
+        if (data.quality) tags.push(normalize(data.quality));
+        for (const [label] of Revive.statRows(data)) tags.push(...normalize(label).split(' '));
+        if (data.damage) tags.push('damage');
+      }
+    }
+    return {item, key, tags, words: key.split(' '), aliases: [...(aliases[item.name] || []), ...(item.aliases || []), ...extra].map(normalize)};
   });
   function search(text) {
     const key = normalize(text);
     if (!key) return [];
     const terms = key.split(' ');
     const stems = terms.map(singular).join(' ');
+    if (typeof Revive !== 'undefined' && ['armor','armour','vest'].includes(stems)) {
+      return index.filter(entry=>Revive.armor(entry.item))
+        .map(({item,key:name})=>({item,rank:name===key?0:8})).sort((a,b)=>a.rank-b.rank);
+    }
     const bookCategory = /^(?:(challenge) books?|(tactics) manuals?|books?)(?: (.+))?$/.exec(key);
     if (bookCategory) {
       const [, challenge, tactics, filter] = bookCategory;

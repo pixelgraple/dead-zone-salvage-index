@@ -4,6 +4,8 @@ Dead Zone · Salvage Index is an unofficial game companion. This policy covers t
 
 ## Item searches
 
+The Revive snapshot and item pictures load from the extension, including while offline. Opening a game image or source link visits the original site. Opening Field guide from a results list passes the search terms, selected level range, stat sort and any armor category filter to kluxai.org.
+
 Fair Trade searches run locally against the bundled trade history and any catalog you import. The import contains item names, exchange terms, dates, outcomes and Discord message references. The extension saves imports in this browser. Opening an evidence link visits Discord.
 
 The item catalog, bookmarks and recent-item list are stored in your browser profile. Opening **Community finds** sends the item query and any zone, building, level and exact-match filters to the Salvage Index service at **legends-rpg.com** over HTTPS. Item cards request aggregate finds for the selected name and level range. Browsing or filtering the directory can request reported item names. Searching works independently of recording. The Field guide link opens the selected item on kluxai.org with its name and level filters when you click it. Other source links open their respective sites. The theme, fonts, and illustrations load from the extension package.

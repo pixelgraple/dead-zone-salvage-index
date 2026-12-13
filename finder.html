@@ -14,6 +14,8 @@
   <script defer src="catalog-levels.js"></script>
   <script defer src="assets/item-art.js"></script>
   <script defer src="assets/base-stats.js"></script>
+  <script defer src="assets/revive-data.js"></script>
+  <script defer src="assets/revive.js"></script>
   <script defer src="assets/item-details.js"></script>
   <script defer src="search.js"></script>
   <script defer src="community.js"></script>
@@ -51,7 +53,8 @@
       <details class="lookup-filters" id="lookupFilters"><summary><svg class="ui" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7h20M2 17h20"/><circle cx="9" cy="7" r="2.4" fill="currentColor"/><circle cx="16" cy="17" r="2.4" fill="currentColor"/></svg>Search filters <span id="filterSummary">All levels</span></summary>
         <div id="rangeControls"></div>
         <div class="catalog-choices"><label>Source<select id="lookupSource"><option value="all">Catalog &amp; community</option><option value="community">Community finds</option></select></label>
-          <label>Category<select id="lookupType"><option value="">All item types</option><option>Weapon</option><option>Gear</option><option>Clothing</option><option>Component</option><option>Book</option></select></label>
+          <label>Category<select id="lookupType"><option value="">All item types</option><option>Weapon</option><option value="Armor">Armor &amp; vests</option><option>Gear</option><option>Clothing</option><option>Component</option><option>Book</option></select></label>
+          <label>Sort by<select id="statSort"><option value="">Best match</option></select></label>
           <button type="button" id="browseFiltered">Browse matches</button></div>
         <p id="filterState" role="status"></p>
       </details>

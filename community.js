@@ -22,7 +22,12 @@ const CommunityLoot = (() => {
   }
   function referenceMatch(item,r){
     if(!active(r))return true;
-    if(r.kind==='item')return typeof ITEM_LEVELS!=='undefined' && (ITEM_LEVELS[item.name]||[]).some(([lo,hi])=>lo<=Number(r.max||200)&&hi>=Number(r.min||1));
+    if(r.kind==='item'){
+      const listed=typeof Revive!=='undefined' && Revive.main(item)?.levels;
+      const spans=listed?[listed]:(typeof ITEM_LEVELS!=='undefined' && ITEM_LEVELS[item.name])||[];
+      // With only a lower bound the catalog confirms just the listed level.
+      return spans.some(([lo,hi])=>lo<=Number(r.max||200)&&(hi??lo)>=Number(r.min||1));
+    }
     return !!item.anyMissionArea || (item.missionMinimum!=null && item.missionMinimum<=Number(r.max||200));
   }
   function makeRangeForm(initial,onApply){

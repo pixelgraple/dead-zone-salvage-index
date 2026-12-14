@@ -58,6 +58,48 @@
     b.onpointerenter=e=>{if(e.pointerType!=='touch')show(b,i,r);};b.onpointerleave=later;b.onfocus=()=>show(b,i,r);b.onblur=later;
     b.onclick=()=>{if(pinned&&active===b){hide();return;}hide();show(b,i,r);pinned=true;};return b;
   }
+  function rollStatus(box,report){
+    const n=RollStats.extract(report.items).length;
+    if(!n)return;
+    const row=node('div','report-rolls'),label=node('span','');
+    const action=node('button','','Share this report’s rolls');action.type='button';
+    const count=k=>k+' equipment '+(k===1?'card':'cards');
+    const shared=k=>{label.textContent=count(k)+' confirmed by the community index';action.hidden=true;};
+    action.hidden=true;row.append(label,action);box.append(row);
+    let serial=0;
+    row.refresh=async()=>{
+      const tick=++serial;
+      action.hidden=true;label.textContent=count(n)+' saved locally';
+      if(!report.publicReceipt)return;
+      try{
+        const db=await LootJournal.db();
+        const tx=db.transaction(['meta','outbox']);
+        const query=(table,key)=>new Promise((resolve,reject)=>{
+          const q=tx.objectStore(table).get(key);
+          q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);
+        });
+        const [status,queued]=await Promise.all([query('meta',['roll-status',report.publicReceipt]),query('outbox',report.publicReceipt)]);
+        if(tick!==serial)return;
+        if(status?.count>0){shared(status.count);return;}
+        if(queued?.items){label.textContent+=' · upload pending';return;}
+        if(status?.levels===false){label.textContent+=' · item levels weren’t shared';return;}
+        if(!status)label.textContent+=' · sharing unconfirmed';
+        action.hidden=!rolls.checked||rolls.disabled;
+      }catch{label.textContent+=' · status unavailable';}
+    };
+    action.onclick=async()=>{
+      if(!confirm('Send numeric rolls from all '+count(n)+' in this mission to the public index? This only fills a missing set. Images and full cards stay local.'))return;
+      ++serial;action.disabled=true;
+      try{
+        const ack=await chrome.runtime.sendMessage({type:'share-saved-rolls',id:report.id});
+        if(ack?.count)shared(ack.count);
+        else label.textContent=ack?.error||'No confirmation received. Try again.';
+      }catch{label.textContent='No confirmation received. You can safely retry.';}
+      finally{action.disabled=false;}
+    };
+    void row.refresh();
+  }
+  function refreshReceipts(){document.querySelectorAll('.report-rolls').forEach(row=>void row.refresh());}
   function render(){
     hide();const t=$('term').value.trim(),b=$('building').value,z=$('district').value;
     const bounded=CommunityLoot.active(localRange),itemRange=bounded&&localRange.kind==='item';
@@ -89,6 +131,7 @@
       box.append(head);
       let built=false;
       function populate(){if(built)return;built=true;
+        rollStatus(box,itemRange?reports.find(full=>full.id===r.id):r);
         const items=r.items.filter(i=>!t||LootJournal.matches(i,t));
         for(const isResource of [false,true]){const set=items.filter(i=>LootJournal.resource(i)===isResource);if(!set.length)continue;
           if(isResource)box.append(node('p','resource-title','Resource stacks'));
@@ -118,6 +161,9 @@
     const [levelOn,rollOn]=await Promise.all([LootJournal.itemLevelSharing(),LootJournal.rollSharing()]);
     levels.checked=levelOn;rolls.checked=levelOn&&rollOn;
     levels.disabled=false;rolls.disabled=!levelOn;
+    $('roll-state').textContent=rolls.checked?'Roll sharing on · new complete scans':'Roll sharing off · new rolls stay local';
+    $('roll-state').classList.toggle('sharing-on',rolls.checked);
+    refreshReceipts();
   }
   refreshSettings().catch(e=>note(e.message));
   levels.onchange=rolls.onchange=async e=>{
@@ -143,6 +189,6 @@
     await reload();note(count+' new mission reports imported.');
   }catch(error){note(error.message);}finally{e.target.value='';}};
   $('export').onclick=()=>{const a=node('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({format:LootJournal.format,reports})],{type:'application/json'}));a.download='Salvage-Index-field-log.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);};
-  new BroadcastChannel('salvage-missions').onmessage=e=>{if(e.data==='submitted')window.dispatchEvent(new Event('salvage-submitted'));else reload().catch(err=>note(err.message));};
+  new BroadcastChannel('salvage-missions').onmessage=e=>{if(e.data==='submitted'){refreshReceipts();window.dispatchEvent(new Event('salvage-submitted'));}else reload().catch(err=>note(err.message));};
   reload().catch(e=>note(e.message));
 })();

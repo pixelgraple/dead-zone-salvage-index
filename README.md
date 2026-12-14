@@ -1,10 +1,16 @@
 # Dead Zone · Salvage Index
 
-[Download Salvage Index 1.14.0](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.14.0/Dead-Zone-Salvage-Index-1.14.0.zip) · [Update an existing installation](#update-an-existing-installation) · [Open the web field guide](https://kluxai.org/deadzone/)
+[Download Salvage Index 1.15.0](https://github.com/pixelgraple/dead-zone-salvage-index/releases/download/v1.15.0/Dead-Zone-Salvage-Index-1.15.0.zip) · [Update an existing installation](#update-an-existing-installation) · [Open the web field guide](https://kluxai.org/deadzone/)
 
 Search 2,269 entries for The Last Stand: Dead Zone, compare community loot reports and check past trades. The catalog and its illustrations are available offline.
 
-## Mission rolls in 1.14.0
+## Chat with DZ Wiki in 1.15.0
+
+Open **DZ Wiki** at the top of the extension or [chat in the field guide](https://kluxai.org/deadzone/?view=chat). Try “How do I craft two Heavy Fabric?” followed by “What about five?” You can also ask “What rolls have players found for Hammer at level 14?” and switch levels in the next message. Check the linked game records when comparing items.
+
+**Enter** sends your message. **Shift + Enter** adds a line. Use the pop-out if you want to keep chat open while playing. The chat service uses the Discord bot’s game sources. It runs separately and never posts your messages to Discord. Only the question and recent exchanges are sent for chat. The 8,192-token window includes the answer budget and drops older exchanges as needed. Each browser profile keeps its own conversation and draft, separately for the extension and website. **Clear chat** deletes the current copy. It also expires when reopened after 24 hours of inactivity.
+
+## Mission rolls
 
 Open a weapon or gear card and scroll to **Mission rolls**. **Mine** uses complete reports saved in this browser, including earlier scans and local imports. **Community** shows the public sample separately. You can also pin a card under **My mission reports** and click **Compare level … rolls**.
 
@@ -12,7 +18,9 @@ Open a weapon or gear card and scroll to **Mission rolls**. **Mine** uses comple
 2. Pick an **Item level**. Its number comes from the equipment card. The most sampled level appears first. Pick a **Variant** to isolate a displayed name and quality. All variants can include different modifiers.
 3. Read **Min**, **Max** and **Seen** for each stat. A single reading appears once. Lower and upper damage each have their own observed range. Missing values are excluded. Two copies in two slots count separately. A report retry adds no new samples.
 
-To contribute, turn on **Community → Report sharing → Share item levels**, then **Share item rolls**. Both settings start off. Only new complete reports contribute recognized values. Private reports are never uploaded retroactively for rolls. Observations reflect the versions people played and may change with new drops. They cannot establish the theoretical limits.
+To contribute, turn on **Community → Report sharing → Share item levels**, then **Share item rolls**. Both settings start off. **Share map zones** is independent. Check for **Roll sharing on** and leave the Loot tab open until the scan finishes. Expand a report to see how many equipment cards the community index confirmed.
+
+Turning sharing on only affects new complete scans. If an earlier contribution included item levels but missed the rolls, choose **Share this report’s rolls** on that one report. This fills a missing set once, keeping the mission count unchanged. Imported reports remain local. Version 1.15.0 also reads Good and Poor quality labels and Minimum Effective Range. The observed ranges describe the drops people shared. More drops can change both ends of a range.
 
 ## Revive stats
 

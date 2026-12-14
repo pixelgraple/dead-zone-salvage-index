@@ -14,6 +14,7 @@ const RollStats = (() => {
     pairs.set(key(label),id);
   }
   paired('range','Effective range');
+  paired('minRange','Minimum effective range');
   paired('aim','Aim time','s',600);
   paired('rate','Attacks per second');
   paired('hit','Hit chance','%',100);
@@ -63,7 +64,7 @@ const RollStats = (() => {
   bonus('aim','Aim time');
   bonus('ammo','Ammo cost');
   bonus('enemy','Enemy suppression');
-  const qualities=['Common','Uncommon','Rare','Superior','Elite','Unique','Premium','Infamous','Legendary','Special','Crafted','Improvised','Damaged','Unidentified'];
+  const qualities=['Poor','Good','Common','Uncommon','Rare','Superior','Elite','Unique','Premium','Infamous','Legendary','Special','Crafted','Improvised','Damaged','Unidentified'];
   const qualityMap=new Map(qualities.map(q=>[key(q),q]));
   function level(i) {
     const labels=(i.extra||[]).map(s=>/^\s*(?:level|lvl\.?)\s*(\d{1,3})\s*$/i.exec(s)).filter(Boolean);

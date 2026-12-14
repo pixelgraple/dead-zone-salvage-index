@@ -534,7 +534,7 @@
   });
   document.addEventListener('keydown', e => {
     if (e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (!$('tradePanel').hidden) return;
+    if ($('lookupPanel').hidden) return;
     if (e.key === '/' && document.activeElement !== query && !/TEXTAREA|INPUT/.test(document.activeElement?.tagName || '')) {
       e.preventDefault(); query.focus(); query.select();
     } else if (e.key === 'Escape' && (query.value || !$('results').hidden)) {
@@ -587,5 +587,5 @@
   else if(params.get('q')) {query.value=params.get('q').slice(0,100);searchInput(true);}
   else showItem();
   if(sourceMode==='community'||CommunityLoot.active(range))void loadNames();
-  if (popup || params.has('window')) ($('tradePanel').hidden ? query : $('tradeQuery')).focus({preventScroll:true});
+  if ($('wikiChat').hidden && (popup || params.has('window'))) ($('tradePanel').hidden ? query : $('tradeQuery')).focus({preventScroll:true});
 })();

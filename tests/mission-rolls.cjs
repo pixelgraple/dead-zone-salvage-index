@@ -19,6 +19,14 @@ test('uses printed levels and unambiguous cards only',()=>{
   assert.equal(R.parse(card(['Health +1%','Health +2%'])),null);
   assert.equal(R.parse(card(['Health +0%'])).stats.healthPct,0);
 });
+test('Good and Poor cards retain both effective range fields independently',()=>{
+  for(const quality of ['Good','Poor']){
+    const result=R.parse(card(['30','DMG PER SECOND','Minimum Effective Range','2.5','Effective Range','9'],14,{type:quality+' Rifle'}));
+    assert.equal(result.quality,quality);
+    assert.equal(result.stats.minRange,2.5);
+    assert.equal(result.stats.range,9);
+  }
+});
 test('final values stay separate from modifiers and prefix breakdowns',()=>{
   const weapon=R.parse(card(['24.8','DMG PER SECOND','8 – 17 Damage','Hit Chance','63.4%',
     'Reload Speed','1.2 sec','Capacity','18','Hit Chance +2%','Noise -15%'],14,{name:'Example',type:'Pistol'}));

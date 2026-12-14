@@ -25,6 +25,7 @@
       <nav aria-label="Salvage Index sections">
         <a href="finder.html?browse=1"><i class="icon i-salvage" aria-hidden="true"></i>Item catalog</a>
         <a href="finder.html?tab=trades"><svg class="ui" aria-hidden="true"><use href="assets/controls.svg#exchange"/></svg>Fair Trade</a>
+        <a href="finder.html?tab=chat">DZ Wiki</a>
         <a href="#community" aria-current="page"><svg class="ui" aria-hidden="true"><use href="assets/controls.svg#people"/></svg>Community finds</a>
       </nav>
     </div>
@@ -69,7 +70,8 @@
             </div>
             <div class="zone-sharing">
               <label>Share item rolls<input type="checkbox" id="share-rolls" aria-describedby="roll-note" disabled></label>
-              <p id="roll-note">Turn on Share item levels first. Contribute numeric equipment stats and quality from future complete scans to the public ranges. Previous reports stay local.</p>
+              <strong id="roll-state" role="status"></strong>
+              <p id="roll-note">Enable Share item levels first. Shares numeric gear stats and quality from new complete scans. You can also send one earlier report’s missing rolls below.</p>
             </div>
           </section>
           <section class="journal-guide">

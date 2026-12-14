@@ -18,7 +18,7 @@ manifest["background"] = {"service_worker": "managed-worker.js"}
 manifest["options_page"] = "recording.html"
 manifest["content_security_policy"]["extension_pages"] = (
     "script-src 'self'; object-src 'none'; "
-    "connect-src https://legends-rpg.com/deadzone-salvage/api.php; base-uri 'none'"
+    "connect-src https://legends-rpg.com/deadzone-salvage/api.php https://kluxai.org/deadzone/api/chat; base-uri 'none'"
 )
 files = {"manifest.json": (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode()}
 finder = (root / "finder.html").read_text(encoding="utf8")

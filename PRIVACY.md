@@ -2,6 +2,12 @@
 
 Dead Zone · Salvage Index is an unofficial game companion. This policy covers the Microsoft Edge Add-ons and Chrome Web Store editions, including installations in Brave, and describes the differences for the unpacked GitHub edition.
 
+## Optional DZ Wiki chat
+
+When you send a message, the extension sends your question and recent chat turns, including resolved game topics, to **https://kluxai.org/deadzone/api/chat**. This lets the service follow the conversation within an 8,192-token context window. The service uses game records and the same reference sources as DZ Wiki on Discord. It keeps no conversation transcript and posts nothing to Discord. The server uses the connection IP temporarily to limit traffic. The chat request omits credentials, game data, saved reports and screenshots. Keep personal information out of your messages.
+
+Your browser stores the current conversation and unsent draft locally. **Clear chat** removes them. Chat also discards the saved conversation and draft when reopened after 24 hours of inactivity. The web guide and the extension keep separate conversations.
+
 ## Item searches
 
 The Revive snapshot and item pictures load from the extension, including while offline. Opening a game image or source link visits the original site. Opening Field guide from a results list passes the search terms, selected level range, stat sort and any armor category filter to kluxai.org.
@@ -20,7 +26,7 @@ The reader uses visible pickup notifications and mission reports on **game.deadz
 
 **Share item levels** is off by default. When enabled, future complete reports include the numeric levels printed on item cards. Older reports and live pickups do not supply those levels.
 
-**Share item rolls** is a separate option, off by default. It requires item-level sharing. Enabling it adds recognized numeric equipment stats and a quality label when available to future complete submissions. The service associates each observation with the reported item and level. Public lookups send the selected item name and return observed ranges and counts by item level, displayed name and quality. A range can reflect just one drop. Item images, raw tooltip text and your earlier local rolls stay in this browser. **Mine** includes readable cards in previously saved and imported complete reports. Turning off either option removes unsent rolls from the queue and stops future roll sharing. It does not remove previous contributions.
+**Share item rolls** is a separate option, off by default. It requires item-level sharing. Enabling it adds recognized numeric equipment stats and a quality label when available to future complete submissions. The service associates each observation with the reported item and level. Public lookups send the selected item name and return observed ranges and counts by item level, displayed name and quality. A range can reflect just one drop. Item images and raw tooltip text stay in this browser. Earlier scans stay local unless you explicitly choose **Share this report’s rolls** and confirm for a previously contributed report. That sends its opaque receipt and recognized numeric rolls, including item names, levels and quality, to fill a missing set once. It requires a matching completed contribution with item levels. Imported logs cannot use that control. **Mine** includes readable cards in previously saved and imported complete reports. Turning off either option removes unsent rolls from the queue and stops future roll sharing. It does not remove previous contributions.
 
 The community service receives item names and quantities, the building type and level, an opaque receipt used to recognize the mission, and a revision number for partial observations. Partial sightings can appear in search results immediately. Only complete reports enter the find-rate calculation. Players see aggregate results. The extension does not send game account names, passwords, cookies, game chat, the game page URL or private item-card text in submissions. There are no advertising or analytics SDKs.
 

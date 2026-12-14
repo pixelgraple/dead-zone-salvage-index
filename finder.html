@@ -23,6 +23,8 @@
   <script defer src="loot-store.js"></script>
   <script defer src="assets/revive-roll-view.js"></script>
   <script defer src="fair-trade-data.js"></script>
+  <link rel="stylesheet" href="assets/revive-chat.css">
+  <script defer src="assets/revive-chat.js"></script>
   <script defer src="fair-trade.js"></script>
   <script defer src="finder.js"></script>
   <script defer src="updates-panel.js"></script>
@@ -34,6 +36,7 @@
       <div class="index-tabs" role="tablist" aria-label="Salvage Index sections">
         <button type="button" role="tab" id="lookupTab" aria-controls="lookupPanel" aria-selected="true"><i class="icon i-salvage" aria-hidden="true"></i>Item catalog</button>
         <button type="button" role="tab" id="tradeTab" aria-controls="tradePanel" aria-selected="false" tabindex="-1"><svg class="ui" aria-hidden="true"><use href="assets/controls.svg#exchange"/></svg>Fair Trade</button>
+        <button type="button" role="tab" id="chatTab" aria-controls="wikiChat" aria-selected="false" tabindex="-1"><svg class="ui" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 4h16v12H10l-6 5V4ZM8 9h8m-8 3h5"/></svg>DZ Wiki</button>
       </div>
       <a target="_blank" href="field-log.html" rel="noopener" title="Open community finds in a new tab"><svg class="ui" aria-hidden="true"><use href="assets/controls.svg#people"/></svg>Community<i class="icon i-external" aria-hidden="true"></i></a>
     </nav>
@@ -127,7 +130,8 @@
         <input type="file" id="tradeFile" accept=".json,application/json" hidden>
         <p id="tradeNotice" role="status"></p>
       </details>
-    </section></main>
+    </section>
+    <section id="wikiChat" class="dz-chat" role="tabpanel" aria-labelledby="chatTab" hidden></section></main>
     <footer class="app-foot">
       <a class="footer-link guide-link" href="https://kluxai.org/deadzone/" target="_blank" rel="noopener noreferrer"><img src="assets/hazard.svg" width="21" height="21" alt="">Field guide<i class="icon i-external" aria-hidden="true"></i></a>
       <a href="credits.html" target="_blank" rel="noopener" class="footer-link credits-link">Sources</a>

@@ -123,18 +123,23 @@ const SalvageFairTrade = (() => {
       $('tradeMore').hidden=matches.length<=limit;
     }
     function refresh(){limit=20;draw();}
-    function open(trades) {
-      if (panel.hidden===trades) window.scrollTo(0,0);
-      panel.hidden=!trades;$('lookupPanel').hidden=trades;
-      for(const [b,on] of [[tab,trades],[lookup,!trades]]){b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;}
+    const chatTab=$('chatTab'),chatPanel=$('wikiChat'),tabs=[lookup,tab,chatTab];
+    let chat;
+    function open(trades,chatting=false,focusInput=true) {
+      const active=chatting?chatTab:trades?tab:lookup;
+      if (active.getAttribute('aria-selected')!=='true') window.scrollTo(0,0);
+      panel.hidden=!trades;$('lookupPanel').hidden=trades||chatting;chatPanel.hidden=!chatting;
+      for(const b of tabs){b.setAttribute('aria-selected',String(b===active));b.tabIndex=b===active?0:-1;}
+      if(chatting)(chat??=WikiChat.mount(chatPanel)).enter(focusInput);
       if(trades)draw();
     }
-    for(const b of [lookup,tab]) {
-      b.onclick=()=>open(b===tab);
+    for(const b of tabs) {
+      b.onclick=()=>open(b===tab,b===chatTab);
       b.onkeydown=e=>{
         if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
-        e.preventDefault();const trades=e.key==='Home'?false:e.key==='End'?true:b===lookup;
-        open(trades);(trades?tab:lookup).focus();
+        e.preventDefault();
+        const next=e.key==='Home'?lookup:e.key==='End'?chatTab:tabs[(tabs.indexOf(b)+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];
+        open(next===tab,next===chatTab,false);next.focus();
       };
     }
     query.oninput=filter.onchange=sort.onchange=refresh;
@@ -173,9 +178,10 @@ const SalvageFairTrade = (() => {
     if(params.has('trade'))query.value=(params.get('trade')||'').slice(0,160);
     if([...filter.options].some(o=>o.value===params.get('evidence')))filter.value=params.get('evidence');
     if([...sort.options].some(o=>o.value===params.get('sort')))sort.value=params.get('sort');
-    load();open(params.get('tab')==='trades');
+    load();open(params.get('tab')==='trades',params.get('tab')==='chat');
     return {open,forItem(name){query.value=name;filter.value='all';limit=20;open(true);query.focus();},
-      setURL(u){if(!panel.hidden){u.searchParams.set('tab','trades');u.searchParams.set('trade',query.value);u.searchParams.set('evidence',filter.value);u.searchParams.set('sort',sort.value);}}};
+      setURL(u){if(!chatPanel.hidden)u.searchParams.set('tab','chat');
+        else if(!panel.hidden){u.searchParams.set('tab','trades');u.searchParams.set('trade',query.value);u.searchParams.set('evidence',filter.value);u.searchParams.set('sort',sort.value);}}};
   }
   return {validate,combine,find,confirmed,formatDay,card,mount};
 })();

@@ -1,0 +1,80 @@
+/* Shared DZ Wiki conversation panel for the guide, index popup and pop-out. */
+.dz-chat{--pad:clamp(16px,3vw,30px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;height:clamp(540px,calc(100dvh - 144px),900px);background:var(--noise),#131416;border:1px solid var(--line);border-radius:6px;overflow:hidden;color:var(--ink);font:14px/1.5 var(--body)}
+.dz-chat{--noise:url(grain.svg)}
+.dz-chat :is(h2,h3,p){margin:0}
+#content>.dz-chat{width:min(900px,94%);margin:28px auto 42px;box-shadow:0 16px 64px #0006}
+.dz-chat-head,.dz-call,.dz-hint,.dz-entry,.dz-note{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dz-chat-head{padding:17px var(--pad);border-bottom:1px solid var(--line);background:linear-gradient(92deg,#15171afa 18%,#111216a6 60%,#0b0c0fe6),url(outbreak.webp) 60% 46%/cover}
+.dz-call h2,.dz-intro h3{font:400 26px/1.16 var(--headline);letter-spacing:.25px;text-transform:uppercase}
+.dz-wave{display:flex;align-items:center;justify-content:center;gap:3px;color:var(--heat);height:44px;width:44px;background:#e4222e14;border:1px solid #ff545843;border-radius:5px}
+.dz-wave i{display:block;width:2px;height:7px;background:currentColor}
+.dz-wave i:nth-child(even){height:15px}.dz-wave i:nth-child(3){height:25px}.dz-wave i:nth-child(5){height:11px}.dz-wave i:nth-child(6){height:20px}
+.dz-sub,.dz-kicker,.dz-speaker,.dz-prompt strong,.dz-submit{display:block;font:600 14px/1.2 var(--display);text-transform:uppercase;letter-spacing:1.25px}
+.dz-sub{margin-top:4px;color:var(--muted)}
+.dz-quiet,.dz-refs a{padding:7px 11px;background:#1e2024;border:1px solid #45474e;border-radius:4px;font:600 12px/1.34 var(--body);color:var(--ink);text-decoration:none}
+.dz-quiet:disabled,.dz-submit:disabled{opacity:.6;cursor:default}
+.dz-quiet:enabled:hover,.dz-refs a:hover,.dz-prompt:hover{border-color:var(--heat);background:#321e22;color:#fff}
+.dz-transcript{position:relative;display:flex;flex-direction:column;gap:18px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#56575b transparent;outline-offset:-3px;padding:var(--pad);background:radial-gradient(ellipse at top left,#8121281c,transparent 62%),#0b0c0e82}
+.dz-intro{width:100%;margin:auto;max-width:720px}
+.dz-kicker{color:var(--heat);letter-spacing:2px}
+.dz-intro h3{margin:10px 0;font-size:clamp(26px,4.5vw,44px)}
+.dz-intro p{max-width:510px;color:var(--muted);font-size:15px;line-height:1.6}
+.dz-ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px}
+.dz-prompt{position:relative;display:grid;text-align:left;align-content:start;gap:10px;padding:16px;min-width:0;background:var(--noise),#1c1e21;border:1px solid #393b41;border-radius:5px;line-height:1.5}
+.dz-prompt strong{color:var(--link);padding-right:18px}
+.dz-prompt i{position:absolute;top:11px;right:14px;color:var(--dim);font:18px var(--body)}
+.dz-turn{align-self:flex-start;max-width:92%;border:1px solid var(--line);background:#1b1d21;border-radius:4px 14px 14px;padding:14px 18px;overflow-wrap:anywhere}
+.dz-player{align-self:flex-end;background:#331b1f;border-color:#683036;border-radius:14px 4px 14px 14px}
+.dz-speaker{color:var(--link);margin-bottom:6px}.dz-player .dz-speaker{color:#e4c7c9}
+.dz-clarify{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+.dz-text{white-space:pre-wrap;line-height:1.6}
+.dz-pending .dz-text{color:var(--muted)}
+.dz-refs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.dz-refs a{color:var(--link);background:#151619}
+.dz-composer{border-top:1px solid var(--line);padding:16px var(--pad);background:var(--noise),#1a1b1f}
+.dz-note{color:var(--link);font-size:13px;margin-bottom:10px}
+.dz-note:empty{display:none}
+.dz-entry{padding:8px;gap:8px;border-radius:5px;background:#0f1012;border:1px solid #4e5056}
+.dz-entry:focus-within{border-color:var(--heat);box-shadow:0 0 0 3px #ee252b18}
+.dz-entry textarea{display:block;appearance:none;resize:none;flex:1;outline:none;padding:3px 6px;border:0;min-width:0;background:transparent;color:var(--ink);font:14px/1.4 var(--body)}
+.dz-entry textarea::placeholder{color:var(--dim)}
+.dz-submit{font-size:17px;padding:12px 16px;border-radius:3px;color:#fff;background:var(--noise),linear-gradient(120deg,#eb272b,#bd171c)}
+.dz-submit:enabled:hover{filter:brightness(1.14)}
+.dz-hint,.dz-privacy{margin-top:7px;font:12px/1.45 var(--body);color:var(--dim)}
+.dz-privacy summary{cursor:pointer;color:var(--muted);width:fit-content}
+.dz-privacy summary:hover{color:white}
+.dz-privacy p{padding-top:6px;max-height:110px;overflow:auto}
+#rolls{scroll-margin-top:16px}
+.finder:has(.dz-chat:not([hidden])) .mast{min-height:52px;padding:8px}
+.finder:has(.dz-chat:not([hidden])) .game{display:none}
+.finder:has(.dz-chat:not([hidden])) .mast h1{font-size:25px;margin:0}
+.finder .dz-chat{height:clamp(440px,calc(100dvh - 180px),775px)}
+.popup .dz-chat{height:438px}
+.popup .dz-chat .dz-transcript{padding-block:10px}
+.popup .dz-chat .dz-intro p{font-size:12px}
+.popup .dz-chat .dz-ideas{margin-top:9px}
+.popup .dz-chat .dz-prompt{padding-block:8px}
+.finder .dz-chat-head{background:#1a1c20}
+@media(max-width:700px){
+  .dz-chat{--pad:14px;font-size:13px}
+  #content>.dz-chat{height:max(440px,calc(100dvh - 132px));margin:14px auto 28px}
+  .dz-chat-head{padding:10px var(--pad)}
+  .dz-call{gap:10px}.dz-call h2{font-size:20px}.dz-wave{width:38px;height:38px;gap:2px}
+  .dz-sub{font-size:12px;margin-top:2px}.dz-kicker{font-size:12px}
+  .dz-intro h3{margin:5px 0;font-size:26px}
+  .dz-intro p{font-size:13px;line-height:1.4}
+  .dz-ideas{grid-template-columns:1fr;gap:6px;margin-top:12px}
+  .dz-prompt{padding:9px 25px 9px 10px;grid-template-columns:88px 1fr;align-items:center;gap:5px;font-size:12px;line-height:1.33}
+  .dz-prompt strong{font-size:13px;letter-spacing:.7px;padding:0}
+  .dz-prompt i{right:9px;top:50%;transform:translateY(-50%);font-size:15px}
+  .dz-turn{padding:10px 12px;max-width:96%}.dz-transcript{gap:12px}
+  .dz-composer{padding:11px var(--pad)}
+  .dz-entry{padding:5px;gap:4px}.dz-submit{padding:10px 12px;font-size:15px}
+  .dz-hint,.dz-privacy{font-size:11px;margin-top:5px}
+}
+@media(max-width:385px){
+  .dz-chat{--pad:10px}.dz-hint span:first-child{font-size:0}.dz-hint span:first-child:after{content:"Enter to send";font-size:11px}
+  .dz-prompt{grid-template-columns:1fr;gap:2px}
+}
+@media(pointer:coarse){.dz-entry textarea{font-size:16px}}
+@media(forced-colors:active){.dz-entry:focus-within{outline:2px solid Highlight}}

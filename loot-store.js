@@ -75,7 +75,7 @@ const LootJournal = (() => {
   const cardLevel=RollStats.level;
   // A compact local projection keeps images and descriptions out of popup queries.
   // Keyed by the same report ID, including old and imported complete reports.
-  const rollKey=id=>['rolls-v1',id];
+  const rollKey=id=>['rolls-v2',id];
   async function localRolls(){
     const database=await db();
     return new Promise((resolve,reject)=>{

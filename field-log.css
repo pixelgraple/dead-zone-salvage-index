@@ -200,6 +200,13 @@
 .journal .journal-sharing h2 { display: flex; justify-content: space-between; align-items: center; font-size: 20px; }
 .journal .journal-sharing h2::after { content: ""; width: 32px; height: 13px; background: repeating-linear-gradient(-58deg, #505155 0 3px, transparent 3px 6px); }
 .journal .zone-sharing { padding: 16px var(--inset); border-top: var(--rail); }
+.journal #roll-state{display:block;margin-top:8px;color:var(--link);font-size:12px}
+.journal #roll-state.sharing-on{color:#91dfae}
+.journal .report-rolls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:9px var(--inset);color:var(--muted);font-size:12px;background:#101113}
+.journal .report-rolls button{border:1px solid #6b383b;border-radius:4px;background:#331b1f;color:#ffacac;font-weight:600;padding:6px 10px}
+.journal .report-rolls button:hover{border-color:var(--heat);color:#fff}
+@media(max-width:910px){.journal-header nav :is(.icon,.ui){display:none}}
+@media(max-width:390px){.journal .journal-header nav a{font-size:12px;letter-spacing:0}}
 .journal .zone-sharing label { color: var(--ink); font-weight: 630; font-size: 13px; }
 .journal .zone-sharing input {
   appearance: none;
